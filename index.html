@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kızıl 60: Mars'ta Hayatta Kal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tense but playful pixel survival log, written for high-school players
+   IDEA: the crew's handwritten survival journal inside a cramped Mars habitat
+   PICTURE: the students' own pixel room, crew, shelves and crates — the game is the picture
+   COLOUR and TYPE: Mars rust housing, habitat slate, journal parchment; Pixelify Sans throughout
+   LAYOUT: one square stage, centred, everything scaled with container units */
+:root{color-scheme:dark;--rust:#b5401f;--deep:#1e0d08;--paper:#fbeec2;--brown:#7b4f43;--ink:#3b2418;--slate:#37474f;--ok:#2e7d32;--warn:#d84315;--bad:#b71c1c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{min-height:100dvh;background:radial-gradient(120% 80% at 50% 0%,#7a2a12 0%,#3a140a 55%,#160704 100%);color:#fff;font-family:'Pixelify Sans',ui-monospace,monospace;display:grid;place-items:center;padding:8px}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #ffeb3b;outline-offset:2px}
+img{image-rendering:pixelated;display:block}
+.stage{position:relative;width:min(96vw,calc(100dvh - 16px),780px);aspect-ratio:1;container-type:size;background:#111;border:6px solid #1b0b06;box-shadow:0 0 0 3px #d9643a,0 18px 40px #0009;overflow:hidden}
+.screen{position:absolute;inset:0;display:none}.screen.on{display:block}
+.btn{background:var(--rust);color:#fff;border:.6cqw solid #1b0b06;box-shadow:inset 0 -.7cqw 0 #7a2a12;padding:1.2cqw 2.4cqw;font-size:clamp(14px,3cqw,22px);font-weight:700;min-height:44px}
+.btn:hover{background:#d0552c}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.alt{background:#455a64;box-shadow:inset 0 -.7cqw 0 #263238}
+/* intro / end */
+.cover{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.45) saturate(1.1)}
+.card{position:absolute;inset:6%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2cqw;overflow:auto}
+.card h1{margin:0;font-size:clamp(26px,8cqw,64px);line-height:1;color:#ffcc80;text-shadow:.6cqw .6cqw 0 #5d1f0b}
+.card p{margin:0;font-size:clamp(13px,2.7cqw,19px);line-height:1.4;max-width:62ch;text-wrap:balance}
+.crewrow{display:flex;gap:3cqw;align-items:flex-end;justify-content:center}
+.crewrow img{height:16cqw;width:auto;animation:bob 1.4s steps(2) infinite}
+.crewrow img:nth-child(2){animation-delay:.35s}.crewrow img:nth-child(3){animation-delay:.7s}.crewrow img:nth-child(4){animation-delay:1.05s}
+@keyframes bob{50%{transform:translateY(-.6cqw)}}
+.how{background:#0009;border:.4cqw solid #ffcc80;padding:1.5cqw 2.5cqw;text-align:left;font-size:clamp(12px,2.3cqw,16px);line-height:1.45}
+.how b{color:#ffcc80}
+/* scavenge */
+#scav{background:#1c262b;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:4cqw 4cqw}
+.top{position:absolute;left:3%;right:3%;top:2.5%;height:10%;display:flex;align-items:center;gap:2.5cqw}
+.timer{font-size:8cqw;font-weight:700;color:#ffeb3b;min-width:15cqw;line-height:1}
+.timer.hot{color:#ff5252;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.slots{display:flex;gap:1cqw;align-items:center}
+.slots span{font-size:clamp(11px,2cqw,15px);margin-right:.5cqw}
+.slot{width:7.5cqw;height:7.5cqw;border:.5cqw solid #90a4ae;background:#0007;display:grid;place-items:center}
+.slot img{max-height:80%;max-width:80%}
+.map{position:absolute;left:3%;right:3%;top:14%;height:42%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw}
+.room{color:#fff;background:#455a64;border:.5cqw solid #263238;box-shadow:inset 0 -.8cqw 0 #263238;font-size:clamp(12px,2.6cqw,19px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3cqw;padding:.5cqw}
+.room small{font-size:clamp(10px,1.9cqw,14px);opacity:.85}
+.room.here{background:var(--rust);border-color:#ffccbc;box-shadow:inset 0 -.8cqw 0 #7a2a12}
+.room.shel{background:#2e5d32;box-shadow:inset 0 -.8cqw 0 #1b3a1d}
+.room.shel.here{background:#43a047;border-color:#c8e6c9}
+.room .me{position:absolute;left:1cqw;bottom:1cqw;height:6cqw;width:auto}
+.panel{position:absolute;left:3%;right:3%;top:58%;bottom:3%;background:#000a;border:.5cqw solid #263238;padding:1.5cqw;display:flex;flex-direction:column;gap:1cqw}
+.panel h3{margin:0;font-size:clamp(14px,3cqw,22px);display:flex;justify-content:space-between;align-items:center;gap:2cqw}
+.prog{height:1.8cqw;background:#000;border:.3cqw solid #90a4ae}.prog i{display:block;height:100%;width:0;background:#ffca28}
+.tiles{display:flex;flex-wrap:wrap;gap:1cqw;overflow:auto;flex:1;align-content:flex-start}
+.tile{color:#fff;background:#37474f;border:.4cqw solid #90a4ae;width:11.4cqw;height:12cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(9px,1.7cqw,13px);gap:.4cqw;padding:.3cqw;line-height:1.05}
+.tile img{height:6.5cqw;width:auto;max-width:9cqw}
+.tile.crew{border-color:#ffcc80;background:#5d4037}
+.tile:hover{background:#546e7a}
+.msg{font-size:clamp(12px,2.4cqw,17px);color:#ffe082;min-height:1.3em}
+.stash{font-size:clamp(12px,2.4cqw,17px);line-height:1.45;flex:1;overflow:auto}
+/* shelter */
+#shelter .bg{position:absolute;inset:0;width:100%;height:100%}
+.spr{position:absolute;bottom:3%;height:24%;display:flex;justify-content:center}
+.spr img{height:100%;width:auto;animation:bob 1.6s steps(2) infinite}
+.spr.rb{height:20%}
+.spr .tag{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:.6cqw;white-space:nowrap;background:#000c;border:.3cqw solid #fff3;padding:.2cqw .9cqw;font-size:clamp(10px,2cqw,15px);text-align:center;line-height:1.15}
+.tag em{font-style:normal;display:block;font-size:.85em}
+.g{color:#a5d6a7}.y{color:#ffe082}.r{color:#ff8a80}
+.spr.sick img{filter:sepia(.7) hue-rotate(55deg) saturate(1.8)}
+.spr.off img{filter:grayscale(1) brightness(.65);animation:none}
+.shelf{position:absolute;left:81.4%;width:14.6%;height:6.6%;display:flex;gap:.35cqw;align-items:flex-end;padding-left:.4cqw}
+.shelf img{height:100%;width:auto}
+.crate{position:absolute;top:69%;width:12%}
+.crate img{width:100%;height:auto;image-rendering:pixelated}
+.crate b{position:absolute;top:-1.8cqw;left:50%;transform:translateX(-50%);background:#ffeb3b;color:#000;border:.4cqw solid #000;padding:0 .8cqw;font-size:clamp(12px,2.8cqw,20px)}
+#rack{position:absolute;left:18%;top:42%;width:61%;height:12%;background:#4e5d64;border:.5cqw solid #263238;box-shadow:inset 0 .6cqw 0 #607d8b,0 .6cqw 0 #0004;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));padding:0 .5cqw}
+#mapw{position:absolute;left:83%;top:11%;width:13%;aspect-ratio:4/3;border:0;padding:0;background:none;cursor:pointer;display:none}
+#mapw.on{display:block}#mapw img{width:100%;height:100%;image-rendering:pixelated;display:block}
+#mapw:hover{filter:brightness(1.12)}
+.note{font-size:.85em;opacity:.8}
+.risk{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1cqw;background:#fff6d6;padding:1cqw 1.4cqw;margin-top:1cqw;font-size:.9em}
+.risk b{color:#b71c1c}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:#7b4f43}
+.slot2{position:relative;display:grid;place-items:center;height:100%;background:none;border:0;padding:0;color:#fff;cursor:help}
+.slot2::before{content:'';position:absolute;top:.7cqw;left:50%;width:.9cqw;height:1.2cqw;margin-left:-.45cqw;background:#263238}
+.slot2 img{width:4.2cqw;height:4.2cqw;margin-top:1.4cqw}
+.slot2.no img{opacity:.25;filter:grayscale(1) brightness(.35)}
+.slot2 b{position:absolute;right:.3cqw;bottom:.5cqw;font-size:clamp(9px,1.8cqw,13px);background:#000;padding:0 .4cqw;line-height:1.2}
+.slot2:hover,.slot2:focus-visible{background:#ffffff1c}
+#front{position:absolute;left:77%;top:69%;width:23%;height:10%;background:url(data:image/png;base64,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) 100% 76.667%/434.78% 1000% no-repeat;image-rendering:pixelated;pointer-events:none}
+#tip{position:absolute;z-index:8;max-width:46cqw;background:#fffbe6;color:#3b2418;border:.4cqw solid #7b4f43;padding:1cqw 1.4cqw;font-size:clamp(12px,2.3cqw,16px);line-height:1.35;pointer-events:none;display:none;box-shadow:0 .8cqw 0 #0005}
+#tip b{color:#bf360c}#tip i{color:#8a7a60}
+#cap{position:absolute;left:3%;right:3%;top:10.5%;z-index:4;display:none;align-items:center;justify-content:space-between;gap:2cqw;background:#000d;border:.4cqw solid #ffcc80;padding:1cqw 1.6cqw;font-size:clamp(12px,2.5cqw,18px)}
+#cap button{background:#455a64;color:#fff;border:0;min-height:36px;padding:0 1.6cqw;font:inherit}
+.spr{transition:left 1.2s linear,bottom 1.1s linear,opacity 1.2s}
+.spr.climb img{animation:bob .22s steps(2) infinite}
+#ladder{position:absolute;left:16.5%;bottom:3%;width:5%;height:47%;background:repeating-linear-gradient(to bottom,transparent 0 2.2cqw,#6d4c41 2.2cqw 3cqw),linear-gradient(90deg,#4e342e 0 .8cqw,transparent .8cqw calc(100% - .8cqw),#4e342e calc(100% - .8cqw));pointer-events:none}
+.heal{position:absolute;inset:0;pointer-events:none;z-index:3}
+.heal i{position:absolute;font-style:normal;font-weight:700;color:#76ff03;font-size:clamp(18px,4.8cqw,36px);line-height:1;text-shadow:.3cqw .3cqw 0 #1b5e20,-.2cqw -.2cqw 0 #1b5e20;opacity:0;animation:plus 1.5s steps(8) forwards}
+@keyframes plus{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-9cqw)}}
+.spr.walk img{animation:bob .28s steps(2) infinite}
+.spr.duck img{transform:scaleY(.8);transform-origin:bottom;animation:none}
+.spr.look img{transform:translateY(-.8cqw);animation:none}
+.spr.out{opacity:0}
+.spr.hop img{animation:hop .5s steps(2) infinite}
+@keyframes hop{50%{transform:translateY(-2.5cqw)}}
+.spk{position:absolute;left:50%;top:35%;width:1.3cqw;height:1.3cqw;background:#ffeb3b;box-shadow:3cqw -2cqw 0 #fff59d,-3cqw 1cqw 0 #ffeb3b,2cqw 3cqw 0 #fff,-2cqw -3cqw 0 #ffca28;animation:blink .25s steps(2) infinite;z-index:2}
+.bub{position:absolute;bottom:103%;left:50%;transform:translateX(-50%);background:#fff;color:#222;border:.4cqw solid #000;padding:.4cqw 1.1cqw;font-size:clamp(11px,2.2cqw,16px);white-space:nowrap;z-index:3;box-shadow:0 .5cqw 0 #0004}
+.cut .tag{display:none}
+#shelter.shk .bg{animation:shk .12s steps(2) 8}
+@keyframes shk{50%{transform:translate(.7cqw,-.5cqw)}}
+.tool b{position:absolute;right:-.7cqw;bottom:-.7cqw;font-size:clamp(9px,1.7cqw,12px);background:#000;padding:0 .3cqw;line-height:1.2}
+#o2t{position:absolute;left:5.8%;top:33.8%;width:1.5%;height:11.4%;background:#0d1b2a;display:flex;align-items:flex-end}
+#o2t i{display:block;width:100%;background:#4fc3f7;transition:height .6s}
+#o2l{position:absolute;left:2.6%;top:49.4%;font-size:clamp(10px,2.2cqw,16px);background:#000b;padding:.1cqw .8cqw}
+#hud{position:absolute;left:2%;right:2%;top:2%;display:flex;flex-wrap:wrap;gap:1cqw;justify-content:space-between;pointer-events:none}
+#hud button{pointer-events:auto;font:inherit;color:#fff;background:#000c;border:.3cqw solid #ffcc80;padding:.3cqw 1.2cqw;font-size:clamp(11px,2.4cqw,18px);min-height:32px}
+#hud button:hover{background:#5d1f0b}
+#hud span{background:#000c;border:.3cqw solid #ffcc80;padding:.3cqw 1.2cqw;font-size:clamp(11px,2.4cqw,18px)}
+#hud .day{font-size:clamp(14px,3.4cqw,26px);font-weight:700;color:#ffcc80}
+#jbtn{position:absolute;left:1.5%;bottom:1.5%;width:13%;background:none;border:0;padding:0}
+#jbtn img{width:100%;height:auto}
+#jbtn span{position:absolute;left:50%;bottom:-.2cqw;transform:translateX(-50%);background:#000c;font-size:clamp(10px,2cqw,14px);padding:0 .8cqw;white-space:nowrap}
+#jbtn.new img{animation:glow 1s steps(2) infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 1.2cqw #ffeb3b) brightness(1.15)}}
+/* journal */
+#journal{position:absolute;inset:3.5%;background:var(--paper);color:var(--ink);border:1.2cqw solid var(--brown);box-shadow:inset 0 0 0 .5cqw #e6c98a,0 1.5cqw 0 #0006;display:none;flex-direction:column}
+#journal.on{display:flex}
+.jh{display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:1.6cqw 2.4cqw;border-bottom:.4cqw dashed #c9a46a}
+.jh h2{margin:0;font-size:clamp(18px,4.4cqw,34px);line-height:1}
+.jh .x{background:var(--brown);color:var(--paper);border:0;min-width:44px;min-height:44px;font-size:clamp(14px,3cqw,22px)}
+.jb{flex:1;overflow:auto;padding:2cqw 2.6cqw;font-size:clamp(14px,2.8cqw,20px);line-height:1.45}
+.jb p{margin:0 0 1.2cqw}
+.jb h3{margin:0 0 1cqw;font-size:clamp(15px,3.2cqw,24px)}
+.jf{display:flex;justify-content:space-between;align-items:center;gap:1.5cqw;padding:1.4cqw 2.4cqw;border-top:.4cqw dashed #c9a46a}
+.jf small{font-size:clamp(11px,2.1cqw,15px);opacity:.75}
+.fact{background:#fff6d6;border:.4cqw solid #e0a050;padding:1.2cqw 1.6cqw;margin:1.4cqw 0;font-size:.92em}
+.fact b{display:block;color:#bf360c;margin-bottom:.4cqw}
+.mod{background:#e3f2fd;border:.4cqw solid #1e88e5;padding:1.2cqw 1.6cqw;margin:0 0 1.4cqw}
+.mod b{display:block;color:#0d47a1}
+#mg{position:absolute;inset:0;display:none;z-index:5}#mg.on{display:block}
+#mg .shade{position:absolute;inset:0;background:#0007}
+#mgbox{position:absolute;left:4%;right:4%;bottom:4%;background:#000d;border:.5cqw solid #ffcc80;padding:1.4cqw 2cqw;display:flex;justify-content:space-between;align-items:center;gap:2cqw;font-size:clamp(13px,2.6cqw,19px)}
+#mgbox b{color:#ffcc80}
+#mgt{font-size:clamp(18px,4.6cqw,34px);color:#ffeb3b;font-weight:700;min-width:7cqw;text-align:right}
+#dust{position:absolute;left:20%;top:13%;width:61%;height:26%;touch-action:none;cursor:grab;image-rendering:pixelated}
+#cracks{position:absolute;inset:0}
+.crack{position:absolute;width:8cqw;height:8cqw;min-width:40px;min-height:40px;transform:translate(-50%,-50%);border:0;background:none;padding:0;touch-action:manipulation}
+.crack i{position:absolute;inset:0;background:radial-gradient(circle,#1c262b 0 22%,#b0bec5 23% 32%,#4fc3f780 33% 48%,transparent 49%);animation:grow 2.3s linear forwards}
+.crack span{position:absolute;bottom:92%;left:50%;transform:translateX(-50%);font-size:clamp(10px,1.9cqw,14px);color:#e1f5fe;white-space:nowrap}
+@keyframes grow{from{transform:scale(.45)}to{transform:scale(1.35)}}
+.crack.ok i{background:radial-gradient(circle,#fff 0 42%,#cfd8dc 43% 56%,transparent 57%);animation:none}
+.crack.miss i{background:radial-gradient(circle,#ef5350aa 0 30%,transparent 31%);animation:none}
+.ant{position:absolute;left:8%;right:8%;top:24%;background:#000d;border:.5cqw solid #ffcc80;padding:3cqw;text-align:center;font-size:clamp(13px,2.8cqw,20px)}
+.ant b{color:#ffcc80;font-size:1.3em}
+.track{position:relative;height:7cqw;background:#37474f;border:.4cqw solid #90a4ae;margin:3cqw 0}
+.zone{position:absolute;top:0;bottom:0;background:#66bb6a}
+.needle{position:absolute;top:-1.2cqw;bottom:-1.2cqw;width:1.2cqw;background:#ffeb3b;margin-left:-.6cqw;box-shadow:0 0 0 .3cqw #000}
+.pips{display:flex;gap:1.4cqw;justify-content:center}.pips i{width:3.4cqw;height:3.4cqw;min-width:16px;min-height:16px;border:.4cqw solid #90a4ae}.pips i.h{background:#66bb6a}.pips i.m{background:#ef5350}
+.wires{position:relative;height:44cqw;margin:1.5cqw 0}
+.wires svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wire{position:absolute;width:13cqw;height:6.5cqw;min-width:48px;min-height:30px;transform:translate(-50%,-50%);border:.6cqw solid #000;box-shadow:inset 0 -1cqw 0 #0005}
+.wire.sel{outline:.6cqw solid #fff;outline-offset:.3cqw}
+.wire[data-ok]{filter:brightness(.7)}
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw;width:min(100%,48cqw);margin:2cqw auto}
+.pad{aspect-ratio:1;border:.7cqw solid #000;opacity:.4;transition:opacity .1s}
+.pad.lit{opacity:1;filter:brightness(1.35);box-shadow:0 0 3cqw currentColor}
+.fall{position:absolute;height:7%;width:auto;transform:translateX(-50%);pointer-events:none}
+.rock{width:5.5%;height:5.5%;background:#6d4c41;border:.6cqw solid #3e2723;box-shadow:inset .8cqw .8cqw 0 #8d6e63}
+#catcher{position:absolute;bottom:3%;height:17%;width:auto;transform:translateX(-50%);pointer-events:none}
+.jh .kb{background:#fff6d6;color:var(--ink);border:.4cqw solid var(--brown);min-height:44px;padding:0 1.6cqw;font-size:clamp(13px,2.6cqw,18px)}
+.jh .r{display:flex;gap:1cqw}
+#cards{position:absolute;inset:3.5%;background:var(--paper);color:var(--ink);border:1.2cqw solid #bf360c;box-shadow:0 1.5cqw 0 #0006;display:none;flex-direction:column;z-index:7}
+#cards.on{display:flex}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:1.6cqw}
+.card2{background:#fff6d6;border:.4cqw solid #e0a050;padding:1.4cqw 1.6cqw;font-size:clamp(12px,2.3cqw,16px);line-height:1.4}
+.card2 h4{margin:0 0 .6cqw;color:#bf360c;font-size:1.1em;display:flex;justify-content:space-between;gap:1cqw}
+.card2 h4 small{color:var(--ok);font-size:.75em;white-space:nowrap}
+.card2.lock{background:#e8dcc0;border-style:dashed;color:#8a7a60}
+.card2.lock h4{color:#8a7a60}
+.ant.dig{top:2%;left:6%;right:6%;padding:2cqw;max-height:96%;overflow:auto}
+.ant.dig p{margin:.6cqw 0}
+.picks{display:flex;gap:1.4cqw;justify-content:center;margin:.6cqw 0 1.2cqw}.picks img{width:5.5cqw;height:5.5cqw}.picks img.used{opacity:.2}
+.dg{display:grid;grid-template-columns:4cqw repeat(4,minmax(0,1fr));gap:1cqw;width:min(100%,54cqw);margin:0 auto}
+.dg span{display:grid;place-items:center;font-size:clamp(11px,2.2cqw,16px);color:#ffcc80}
+.dgt{position:relative;aspect-ratio:1;min-height:40px;border:.5cqw solid #3e1a0e;background:repeating-linear-gradient(45deg,#b5401f 0 1.5cqw,#a33a1c 1.5cqw 3cqw);box-shadow:inset 0 -1cqw 0 #7a2a12;display:grid;place-items:center;padding:0}
+.dgt:hover:not(:disabled):not(.open){filter:brightness(1.2)}
+.wsp{position:absolute;width:1.1cqw;height:1.1cqw;background:#fff;pointer-events:none;box-shadow:1.1cqw 0 0 #fff8,-1.1cqw 0 0 #fff8,0 1.1cqw 0 #fff8,0 -1.1cqw 0 #fff8;animation:wsp .5s steps(4) forwards;z-index:6}
+@keyframes wsp{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.3) translateY(-2cqw)}}
+#cloth{position:absolute;width:6cqw;height:4.5cqw;margin:-2.2cqw 0 0 -3cqw;background:#fdd835;border:.5cqw solid #f57f17;box-shadow:inset 0 -1cqw 0 #fbc02d;pointer-events:none;display:none;z-index:6;transform:rotate(-12deg)}
+#shine{position:absolute;left:20%;top:13%;width:61%;height:26%;pointer-events:none;overflow:hidden;z-index:6;clip-path:ellipse(50% 50% at 50% 50%)}
+#shine::before{content:'';position:absolute;top:-20%;bottom:-20%;width:18%;left:-25%;background:linear-gradient(90deg,transparent,#ffffffcc,transparent);transform:skewX(-20deg);animation:shine .8s linear forwards}
+@keyframes shine{to{left:110%}}
+#volp{position:absolute;left:50%;top:10%;transform:translateX(-50%);z-index:9;display:none;background:var(--paper);color:var(--ink);border:.8cqw solid var(--brown);padding:2cqw 2.6cqw;width:min(80%,340px);font-size:clamp(13px,2.6cqw,18px);box-shadow:0 1cqw 0 #0006}
+#volp.on{display:block}
+#volp input{width:100%;margin:1.5cqw 0;accent-color:#bf360c;height:28px}
+#volp .vb{display:flex;gap:1.2cqw;justify-content:flex-end;flex-wrap:wrap}
+.dgt.blink{animation:digblink .13s steps(1) 4}
+@keyframes digblink{0%{background:#fff;border-color:#fff}50%{background:#ffcc80;border-color:#b5401f}}
+.dgt.pop{animation:digpop .25s steps(3)}
+@keyframes digpop{0%{transform:scale(1.15)}100%{transform:scale(1)}}
+.dgt.open{background:#2b130b;box-shadow:inset 0 .8cqw 0 #000}
+.dgt.miss{opacity:.4;cursor:default}
+.dgt img{width:58%;height:58%;object-fit:contain}
+.dgt b{position:absolute;right:.4cqw;bottom:.2cqw;font-size:clamp(10px,2cqw,14px);color:#fff;background:#000a;padding:0 .4cqw}
+.rk{display:block;width:40%;height:28%;background:#6d4c41;border:.4cqw solid #3e2723}
+#dlog{text-align:left;margin:1.4cqw auto 0;max-width:54cqw;font-size:clamp(12px,2.3cqw,16px);padding-left:5cqw;min-height:2.5em}
+#dfin{margin-top:1cqw}
+.res{background:#e8f0d0;border-left:1cqw solid var(--ok);padding:1cqw 1.6cqw;margin:1.2cqw 0}
+.choices{display:flex;flex-direction:column;gap:1cqw;margin-top:1.4cqw}
+.ch{background:#fff;border:.4cqw solid var(--brown);color:var(--ink);text-align:left;padding:1cqw 1.6cqw;min-height:44px;font-size:inherit}
+.ch:hover:not(:disabled){background:#ffe0b2}.ch:disabled{opacity:.5;cursor:not-allowed}
+.ch small{display:block;font-size:.75em;color:var(--warn)}
+.who{display:grid;grid-template-columns:7cqw minmax(0,1fr) auto;gap:1.4cqw;align-items:center;padding:1cqw 0;border-bottom:.3cqw dotted #c9a46a}
+.who>img{height:9cqw;width:auto;justify-self:center}
+.who .st{font-size:.85em}
+.tg{display:flex;gap:1cqw;flex-wrap:wrap;justify-content:flex-end}
+.tog{background:#fff;border:.4cqw solid #b0a080;width:8.5cqw;min-width:44px;height:8.5cqw;min-height:44px;display:grid;place-items:center;padding:.6cqw;position:relative}
+.tog img{height:clamp(28px,5.6cqw,42px);width:auto;opacity:.35}
+.tog.on{background:#c8e6c9;border-color:var(--ok)}.tog.on img{opacity:1}
+.tog:disabled{cursor:not-allowed;opacity:.5}
+.mini{background:var(--brown);color:var(--paper);border:0;padding:.6cqw 1.4cqw;min-height:40px;font-size:.85em}
+.stock{display:flex;flex-wrap:wrap;gap:2cqw;align-items:center;background:#fff6d6;padding:1cqw 1.6cqw;margin-bottom:1.2cqw}
+.stock span{display:flex;align-items:center;gap:.6cqw}
+.stock img{height:4.5cqw;width:auto}
+.bar{display:inline-block;width:14cqw;height:2cqw;background:#d7c79a;vertical-align:middle;border:.3cqw solid var(--brown)}
+.bar i{display:block;height:100%;background:var(--ok)}
+.opt{display:flex;align-items:center;gap:1.4cqw;padding:1cqw;border:.4cqw solid transparent;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--brown);background:#fff6d6}
+.opt input{width:22px;height:22px;accent-color:#7b4f43}
+.opt img{height:7cqw;width:auto}
+details.facts{text-align:left;background:#0009;border:.4cqw solid #ffcc80;padding:1cqw 2cqw;max-width:100%;font-size:clamp(12px,2.3cqw,16px)}
+details.facts summary{cursor:pointer;color:#ffcc80}
+details.facts li{margin:.6cqw 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div id="cards" role="dialog" aria-label="Mars bilgi kartları">
+    <div class="jh"><h2 id="ct">Mars bilgi kartları</h2><button class="x" id="cx" aria-label="Kapat">X</button></div>
+    <div class="jb" id="cb"></div>
+  </div>
+
+  <section class="screen on" id="intro">
+    <img class="cover" src="data:image/png;base64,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" alt="">
+    <div class="card">
+      <h1>KIZIL 60</h1>
+      <p>Sol 214. Kaan, Elif, Deniz ve robot KAŞİF, Mars'taki küçük bir araştırma üssünde yaşıyor. Sensörler alarm veriyor: dev bir toz fırtınası üsse doğru geliyor. Dış bölmeler kopmak üzere.</p>
+      <div class="crewrow">
+        <img src="data:image/png;base64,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" alt="Kaan">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANwAAAGMCAYAAACxo8zCAAAGi0lEQVR42u3dv29WVRjA8ecY3giEgAODeVsWQqWJg5Nh0uhf0DC59z8gbHXXkdWpMupmN7YqGgizprXlxyDtO+HQ0hTMC7lOxvWcxuO95/bzmU+at/feb84dnpybgn90LkFVySWIeMclAMGB4ADBgeAAwYHgQHCA4EBwQBi3KRjX6jqTXVUftJQ8l3Y4EBwIDhAcCA4QHAgOBAcIDgQHZDsTTtei7Xuc7HCA4EBwIDhAcCA4QHAgOBAcIDgIp3aF07VKT6AarQbvRbLDgVdKQHAgOEBwIDgQHCA4EBwgOIhTf2rXaMe1up/erfMjtv/q/4nYvFrnmlW6xyV/N6XU+2lgdjjwSgmCAwQHggMEB4IDwQGCA8EBMdoPMoZxrag2rlXi2+92mxoDs8OBV0pAcCA4QHAgOEBwIDgQHCA4iNGOdvV+EtcgxrVG7O7Ne1X+7vr6eu9jYEM44csOB14pQXCA4EBwgOBAcCA4QHAgOCCc2lXNiE/iwg4HggMEB4IDBAeCA8EBggPBAYKDMNoVxrWwwwGCA8EBggPBgeAAwYHgAMGB4IA4XaNdrY1rVTqJ68Hth/mLnx2owg4HggMEB4IDBAeCA8EBggPBAYKDMNrVogF8DLFoXKuS7vgXz4IdDgQHCA4EB4IDBAeCAwQHggPBATGE0a6UvTClLndt12UvLVqbUsr/u9+M9ybvDuAkrtXV1Sr3uOjhLXgeSp51Oxx4pQQEB4IDwQGCA8EBggPBgeCAaOrUrvGOgX0RTuIK41p2OPBKCQgOBAeCAwQHggMEB4IDwQHR//hVZV3fI0IVx4lGq9a9mO3NstcuXFkw2gUIDgQHggMEB4IDBAeCA8EBgoMw2hXGwDiJp7tPs9deu35ttM+wHQ4EB4IDBAeCAwQHggPBAYIDwQHR+wcZifbGqmqZz+duhB0OBAeCAwQHggMEB4IDwQGCA8EB4dQuPMN2OPBKCQgOBAcIDgQHCA4EB4IDBAdhLCb+nxGsx78/jhof9ksp/1L40GP5Ndt/vp+9dro4rfIbhtCGHQ68UoLgAMGB4ADBgeBAcIDgQHBAtPNBxq1ft6Kl0SOieMSt1r2o9RvscOCVEhAcCA4QHAgOBAcIDgQHCA6iqdGu7DmavT/2sv/o8fFx1DiJq8TLw5fR0ohQNDbaVeteVBxF62qc8GWHA6+UIDhAcCA4QHAgOBAcIDgQHBDZo13ZIyzbv21X+RFL15dirGNK3f2L+Yv3389f+8Ob7KVrH32fvfbrtY9Hey+GMAZmhwOvlCA4QHAgOEBwIDgQHCA4EBwQ//2pXSXjLgtXFlzdiIitw/y1m5ezl969eS//7z47aOqSTSaT7LWzvVn22uni1A4HXikBwYHgAMGB4EBwgOBAcIDgIEY42lUyclNLyccQn+w8yV47n889DTGYU7Cy1+4/37fDAYIDwYHgAMGB4ADBgeBAcIDgIE75aNfS8lJT/9zbN2+j97G1zavZSx/cfpi99oOCn7Db2KldJVo7Hc4OB4IDwQGCA8EBggPBgeAAwYHggDwpIrKPUzq6s1HlR7zeeJS99vKPX0WNE51KPtZXcqpUOImr6slsLz5by157duVGld974daKHQ68UoLgAMGB4ADBgeAAwYHgQHBA9HhqF1F1pAk7HCA4EBwgOBAcCA4QHAgOEBwIDgijXSf286X8tZ8c+N+ww4HgQHCA4EBwgOBAcCA4QHAgOCDKP8hYovfjqrr7F901/n2APz1sqiM7HHilBMEBggPBAYIDwYHgAMGB4ICoMtpVS1flY4hOoBrOdaj0G1JKTT3vdjgQHAgOEBwIDhAcCA4EBwgOBAeE0a5aZnuz7LXTxWmtMaVo6ZqV2NnayV67/OGy0S5AcCA4EBwgOBAcIDgQHAgOEByM0BmXIIrHtV4dv4qWTpVKKTU1OtfaKJodDgQHCA4EB4IDBAeCAwQHggPBAWG0awjOnT/nIlQ0mUzscIDgQHCA4EBwIDhAcCA4QHAgOAijXdH3RxZL/Pn5l9lrz67cyF57qeA3vN54NNoHotb1LfFevevb9X2Cmh0OvFKC4ADBgeAAwYHgQHCA4EBwQFQZ7coejTm6s+HqciIlI2NHK3Weswu3VqqMgdnhwCslCA4QHAgOEBwIDgQHCA4EB0S/p3aN+WQr3GM7HAgOEBwIDgQHCA4EBwgOBAeCA+pKQ/jIoms8KO5xxXtshwOvlCA4QHAgOEBwIDgQHCA4EByQ52+mlDyaqLNkSAAAAABJRU5ErkJggg==" alt="Elif">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANwAAAGMCAYAAACxo8zCAAAGnUlEQVR42u3dPW8cVRSA4XMBFziGBionICF2FWwkKgp+ABINSUsNZXqUho4m+QMp6WkDJT+AgooPG+K1kOKPJgaJ2BglizVU6e+Vcti54+epR6vZmXl1pzi6U4JnBpcgVXEJIl5wCUBwIDhAcCA4QHAgOBAcIDgQHBDGbRrGtYbBZFfqg1aK59IKB4IDwQGCA8EBggPBgeAAwYHggGovhd216PseFyscIDgQHAgOEBwIDhAcCA4EBwgOwq5dYXet1h2oJqvDe1GscOCVEhAcCA4QHAgOBAcIDgQHCA7i0u/aNdlxrW/u5JzvwaP6Yx//uUw5h7OTtZRrlnWPW363lLLy3cCscOCVEgQHCA4EBwgOBAeCAwQHggNish9kjKmOa2VpGddq8flHQ1djYFY48EoJCA4EBwgOBAcIDgQHggMEBzHZ0a6V78Q1hnGtKXvyNOd3b32w+jGwMezwZYUDr5QgOEBwIDhAcCA4EBwgOBAcEHbtypK1E1fWRxaxwoHgAMGB4ADBgeAAwYHgQHCA4CCMdoVxLbDCgeBAcIDgQHCA4EBwIDhAcCA4IIx2xXjHtbJ24jo7WfP0WuEAwYHgQHCA4EBwgOBAcIDgQHAQRrs61NsHDnsb1/r7LwFZ4UBwgOBAcCA4QHAgOEBwIDgQHBCjGO0q1QeWMtQeOwzVhzYdW0r16cadT59O9iY/GcFfu/d9SbnHTQ9vw/PQ8qxb4cArJSA4EBwIDhAcCA4QHAgOBAdEV7t2TXYM7Isbw2QfiJaduIxrWeHAKyUgOBAcCA4QHAgOEBwIDgQHhA8y5soaA3PN2h0fHlvhAMGB4ADBgeBAcIDgQHCA4EBwcMn1OKM0rHr0iHb7D/arj51dn032GbbCgeBAcIDgQHCA4EBwIDhAcCA4IOzaRTSPVWVZLpduhBUOBAeCAwQHggMEB4IDwQGCA8EBYdcuPMNWOPBKCQgOBAcIDgQHCA4EB4IDBAdhLCb+nxGsvV/3IuPDfqXUX4oxfOhxDOfbcg5HB0fVx25e20w5hzG0YYUDr5QgOEBwIDhAcCA4EBwgOBAcEP18kHHnp53oafSoxd3P6j9EePurtcgY15rP5tXH7i32Us4h615knYMVDrxSAoIDwQGCA8GB4ADBgeAAwUF0NdpVPUdz+PCw+kfPz88jYyeuFqePTyNjXGsMFvuLrs635V40PbxtY2BDxg5fVjjwSgmCAwQHggMEB4IDwQGCA8EBUT3aVT3CsvvzbspJzK/PV34hWsZ+zk7qd9faeH3Z1X/L2uEr63zHcM1axsCscOCVEgQHCA4EBwgOBAeCAwQHggPi+e/a1TLucvWNq65utH1kMezwFRERa2v11+z48Lj62M1rm1Y48EoJCA4EBwgOBAeCAwQHggMEBzHB0a6WkZsspZT6MaXf6seUlsv63bW+vD/dB2L29mwMu2BVH3t0cGSFAwQHggPBAYIDwQGCA8GB4ADBQVzy0a75O/Ou/tzFvxfR09hajGAcbgwfQ2zR2+5wVjgQHAgOEBwIDhAcCA4EBwgOBAfE8x/tevHrs5STePOP+nGi32+9Un3sxqsb0dPH+qKznbjG4K17p9XHPnytpJzDxScbVjjwSgmCAwQHggMEB4IDBAeCA8EBscLRLvq02F+4CFY4EBwgOBAcIDgQHCA4EBwIDhAchNEu0s1n88l+ZNEKBwgOBAcIDgQHggMEB4IDBAeCA1q/ULfyGaGdnZ3qY7e2tqZ740rparTr27v1x358O+c6jKEjKxx4pQTBAYIDwQGCA8GB4ADBgeCASNm1K2uOJmX2aHd3N3oaA+ttJ66Wca2DR9HjKKMVDrxSAoIDwYHgAMGB4ADBgeAAwUH4IGOV7e3tyNjhq2UMLMtif+GJjNHsxGWFA8EBggPBgeAAwYHgAMGB4ADBQRjtqnbz/fciYwwsjD91eY/v//CjFQ4QHAgOBAcIDgQHCA4EB4IDBAdhtCumOiKUpXH0aOUfvBzDNbPCAYIDwQGCA8GB4ADBgeAAwYHggMzRrsHl5ZnvfhnFxyaHVY/ZWeHAKyUIDhAcCA4QHAgOBAcIDgQHRMpoV/VozDDUT9FcWb8Sqx4R+vDdmach+hvXannOou2DlyljYFY48EoJggMEB4IDBAeCA8EBggPBAZGyM1H1uMv6y+uubkSc/3Pe1QcZ3bfc+2aFA6+UIDhAcCA4QHAgOBAcIDgQHBCrHe0ifVwrfEizv3tshQOvlCA4QHAgOEBwIDgQHCA4EBxQ5z/5DEaetnRNPQAAAABJRU5ErkJggg==" alt="Deniz">
+        <img src="data:image/png;base64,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" alt="KAŞİF" style="height:13cqw">
+      </div>
+      <div class="how">
+        <b>1. Toplan (60 saniye):</b> Odalara koş, en fazla 4 şey taşı, sığınağa dönünce bırak. Ekip arkadaşlarını da bulup getir. Süre bittiğinde sığınakta değilsen fırtınaya yakalanırsın.<br>
+        <b>2. Hayatta kal:</b> Her sol günlüğü aç. Su ve yiyecek paylaştır, kararlar ver, keşfe çık. Telsizle Dünya'ya ulaş ve kurtarılmayı bekle.
+      </div>
+      <div style="display:flex;gap:2cqw;flex-wrap:wrap;justify-content:center"><button class="btn" id="go">Görevi başlat</button><button class="btn alt" data-cards>Bilgi kartları</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="scav">
+    <div class="top">
+      <div class="timer" id="timer">60</div>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div class="map" id="map"></div>
+    <div class="panel">
+      <h3><span id="here"></span><span id="act" class="msg"></span></h3>
+      <div class="prog"><i id="bar"></i></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="shelter">
+    <img class="bg" src="data:image/png;base64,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" alt="Sığınak">
+    <div id="o2t" data-tip="o2"><i></i></div><div id="o2l" data-tip="o2"></div>
+    <div id="hud"></div>
+    <div id="rack" aria-label="Alet panosu"></div>
+    <button id="mapw" data-tip="tool:harita" aria-label="Duvardaki Mars haritası"></button>
+    <div id="crew"></div>
+    <div id="front"></div>
+    <div id="shelves"></div>
+    <div id="cap"><span id="capt"></span><button id="capx">Geç</button></div>
+    <div id="tip" role="tooltip"></div>
+    <div id="volp" role="dialog" aria-label="Ses ayarı"><label for="volr">Ses düzeyi <b id="volv"></b></label><input type="range" id="volr" min="0" max="100" step="5"><div class="vb"><button class="mini" id="volt">Dene</button><button class="mini" id="volm">Sessiz</button><button class="mini" id="volx">Kapat</button></div></div>
+    <button id="jbtn" aria-label="Günlüğü aç" data-tip="journal"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAFICAYAAACsrmCTAAAG60lEQVR42u3dv2vcZRzA8c+VXqCp2hMdOkkJEgX/ATVISxE6lBBwiGBHg6RxaXGJ1iEUIt1aENMM0UVSaSdDqFAopSIFwclBsEFEnMQfeG3MFXJgXFQ6PU/ok2/ue5fXa33au8v3vn3zHPn0uUYUmr20tBUVunBmqhFAT+xzCQCBAAQCEAhAIACBAAQC6C/7o3DO4cSVM8m//0znr+T6z8OPpV9AxXMWVKvf51hma37/VX197SAAgQAEAhAIQCAAgQAEAugzjdzveffdvpJ8gDd/uFX0Aj5+9rh3YYD9feyN6OUcQOkcQ+7+r/v1LZ2TsIMABAIQCEAgAIEABAIQCCAG7DwIqHKOYG5huvAZ0nMO5yefSD//zGJfX9/cz5e7Prk5CTsIQCAAgQAEAhAIQCAAgQDCHARsW+kcwvnMHEW/zzmU2ri5HCXnZdhBAAIBCAQgEIBAAAIBCAQQe2wOYuTJ9PqPf7rIRG3nKLCDAAQCEAhAIACBAAQCEAhAIACBAAQCQCAAgQAEAhAIQCCAGMDzIM49dTy5Ph+3XGWwgwAEAhAIAIEABAIQCEAggOiHOYgonJMA7CAAgQAEAhAIQCAABAIQCEAgAIEABAIQCEAgAIEABAIQCIDY1fMgqja3MJ1cbw4d8C7zyM5NXbSDABAIQCAAgQAEAhAIQCCAMAcRNZlz6G4+8C7zyPdP7v6bm1m0gwB8xAAQCEAgAIEABAIQCCDMQYQ5B2ogd//k7r/5pbMxyOdJ2EEAAgEIBCAQgEAAAgEIBBDmIGIn/z++OQeij+ck7CAAgQAEAkAgAIEABAIQCCB8Lwb/a16dTK53/ih7/OGx8fQfOLKeXO4emvEm2UEAAgEgEIBAAAIBCAQgEECYg9gbml++X/YAh0eTy8OxFlXOSWR/vnsLRX/fHIUdBCAQgEAAAgEgEIBAAAIBhDmI2mh++2lyvX1nrejxW2Ojlc5JZP30eHK5c2c1/fynjhXNUZiTsIMABAIQCEAgAIEABAJAIIAwB7FjNj5Ify9F6+R4pc+fm6PIzknkfJ+eY4jnx4u+V6OzvFp4BW4nV5sz19ykdhCAQAACAQgEIBCAQAACARDmIHZHbk6ifX212hdwuN5zEqW6bjE7CEAgAIEABAIQCEAgAIEACHMQ/+kuTBb9/dwcQ24OovQ8idI5itLv3Yj23bI34Je1ojmL5tX0+9d9vb/Pi3juxVeS6x9euJFcPzIyklz/zQ4C8BEDEAhAIACBAAQCEAggzEHsJUOt9PpmO6qdUyick2idnii7AIsr6fWXR6s9ryI3Z1F63kXUe84hZ+XG7eT6xIljdhCAjxiAQAACAQgEIBCAQABhDmLvuPddev3QC+n1ViPzBNPpOYT25ZWi1597/tzjZ+ckMq8/OyeR0d4qPK+iz939+qsomZMonXOwgwAEAhAIQCAAgQAEAhAIIMxB8JDOofT6cBTOMeS+d6NR8zmJ3M8fZedR5OYoDh6NgZ6TmFuYTq6/89bl9PUZeckOAvARAxAIQCAAgQAEAhAIIMxBhPMiYnvnRZTOGeTmBLKPX/GcRKnSOYvc9em6he0gAIEABAIQCEAgAIEABAIIcxB7x9MfXUuu//72ZNHjD7UqnpM4PdHTOYko/N6L0jmLg+9d86/YDgIQCEAgAIEABAIQCEAgAMIcRNTivIjaz0mcHE+/wC/KvrcjNyeBHQQgEIBAAAIBCAQgEAACAYQ5iKjLeRFVz0l0Plup9HspSs9ryM1RtDJzFN13nfdgBwEIBCAQgEAAAgEIBIBAAGEOIgZjTqJymTmK3BxGTvv6qu+1sIMABAIQCACBAAQCEAhAIIAwBxF7Yk4iJzdHERV/r0fpz9d0C9hBAAIBCASAQAACAQgEIBBAmIMgdmSOAuwgAIEABAIQCEAgAIEABAIQCACBAAQCEAhAIACBAAQCEAggnAexw5pDB5Lr3c0H3kV6dv/ZQQACASAQgEAAAgEIBCAQQJiDeMi5qYvJ9bmF6TAnQdR0zmZuZrHS19dZv28HAfiIAQgEIBCAQAACASAQQAzOeRC53zPPL50N/5+fXt1/dhCAQAAIBCAQgEAAAgEIBBDmIGL3zpMA7CAAgQAEAhAIQCAAgQAEAhAIAIEABAIQCEAgAIEABAIQCCCcBwFsU2f9vh0E4CMGIBCAQAAC4RIAAgEIBBC7NwdR99/TAnYQgEAAAgEIBCAQgEAAAgHwr/0Xzkw1Un9g9tLSVmp94+Zy8gle+/Wb5PrY5594F8AOAhAIQCAAgQAEAkAgAIEAdkKj9AFK5ySA3jn46ik7CMBHDEAgAIEABAIQCEAggDAHETs2JwH0Tu48GDsIQCAAgQAEAhAIQCAAgQD6zD+QaUDrxnL7JwAAAABJRU5ErkJggg==" alt=""><span>Günlük</span></button>
+    <div id="mg"></div>
+    <div id="journal" role="dialog" aria-label="Günlük">
+      <div class="jh"><h2 id="jt"></h2><div class="r"><button class="kb" data-cards>Bilgi kartları</button><button class="x" id="jx" aria-label="Kapat">X</button></div></div>
+      <div class="jb" id="jb"></div>
+      <div class="jf"><button class="btn alt" id="jp">Geri</button><small id="jn"></small><button class="btn" id="jnx">İleri</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="end">
+    <img class="cover" src="data:image/png;base64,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" alt="">
+    <div class="card" id="endc"></div>
+  </section>
+</main>
+
+<script>
+{
+const A={room:'data:image/png;base64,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',journal:'data:image/png;base64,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',water:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAAEQCAYAAABfgf3UAAACvUlEQVR42u3cMUoDQRSA4RldUgRSbGURsAykCgQ8g7BV7Oy8RTyDuYKVnZ2pFjyGVcBSSGFlEUghQjzEQ+JMvq9Pspn9mWkek1PhRtdPh5Kff/d6l0t+/rMEAkJACAgBgYAQEAJCQCAgBISAEBAICAHxj+TS/8C03xc9D7TphuaBcISBgBAQAkJAICAEhIAQEAgIASEgBAQCItUyDxSd51nNBkW/gOXbdyp5nsgOhIAQEAJCQCAgBISAEBAICAEhIAQEAkJApKrmgU59nied+DyRHQhHGAJCQAgIBISAEBACAgEhIASEgEBACAgBISAQEAJCQAgIAYGAEBACQkAgIASEgBAQCIg/kd3vk9wvZAfCEYaAEBAICAEhIAQEAkJACAgBgYAQEAKiFvn8cRuaB5qM29AD3F423kLA88dP6PPv2y87EI4wBISAQEAICAEhIBAQAkJACAgEhIAQEPVoovM8D1exeZSbdWwe5WUxCv7+7qR//z61diAcYQgIAYGAEBACQkAgIASEgBAQCAgBISCS+4GS+4GS+4HsQDjCEBACQkAgIASEgBAQCAgBISAEBAJCQKTK7gdazQZW8YjmbWz9l+4HwhGGgBAQCAgBISAEBAJCQAgIAYGAEBACQkAgIASEgBAQAgIBISAEhIBAQAgIASEgEBACQkAICASEgBAQAkJAICAEhIAQEAgIASEgBAQCQkAICAGBgBAQAkJAICAEhIAQEAICASEgBISAQEAICAEhIBAQAkJACAgEhIAQEAJCQCAgBISAEBAICAEhIAQEAkJACAgBgYAQEAJCQAjIEiAgBESZmugXLPrP0OfX3YW3cMT1n4xbOxCOMASEgEBACAgBISAQEAJCQAgIBISAEBD1yNEvmPb7g2Us16YbZjsQjjAEhIBAQAgIASEgEBACQkAICASEgBAQ1fgFBtRFqeAM2usAAAAASUVORK5CYII=',food:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAADwCAYAAADvsu3iAAACk0lEQVR42u3dIU7EUBCA4SnBIXFkxSpCAgJDgqxjb7MXQHIA9jbIeiwkBFWBwCBXl0NMk3ntfp9/sLB/5plJ20Wx43NMmfMXL9EFZc78CxAQAkJACAgEhIAQEAICASEgBISAQEAIiJZ0S98HyrJPZAIhIASEgEBACAgBISAQEAJCQAgIBISAEBBhH6gZni9kAiEgBAQCQkAICAGBgBAQAkJAICAEhIAQEEQz+0DTvvb5QCcfwCHXgAmEKwwBISAEBAJCQAgIAYGAEBACQkAgIARErGofKL3Ps01+gKfk+c/k+Z/k+bF2n8cEwhWGgBAQCAgBISAEBAJCQAgIAYGAEBACYlXOF/8XZPd5bqN2H8gEQkAgIASEgBAQCAgBISAEBAJCQAgIAYGACPtA0co+kQkEAkJACAgBgYAQEAJCQCAgBISAEBAICAER3hc2m+2Jf4Nj7fvGTCBcYQgIASEgEBACQkAICASEgBAQAgIBISDC84Fasutz52+G3PlXEwhXGAgIASEgBAQCQkAICAGBgBAQAkJAICBiPftAj9e587/ftZ//q0/+gMEEwhUGAkJACAgBgYAQEAJCQCAgBISAEBAIiFjNPlD1Ps/boAITCAEhIAQEAkJACAgBgYAQEAJCQCAgBISAWItu2scUlc/3ub+KRe8DbZK//66v/fyjCYQrDAEhIBAQAkJACAgEhIAQEAICASEgBER4PlDM9nyfv+T5y963aAIhIAQEAkJACAgBgYAQEAJCQCAgBISAEBBEI+8Le0+e3yXPP0TtPtLHYALhCgMBISAEhIBAQAgIASEgEBACQkAICATEXLrsD0i/b4zaAA65BkwgXGEICAEhIBAQAkJACAgEhIAQEAICASEgmvIPF6A1SiTYnJoAAAAASUVORK5CYII=',cw:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAoCAYAAAC4h3lxAAABTElEQVR4XmM8f+POfwY8YOWOA/ikSQbhHg4oegw1VBhJNgQJMFGieTCAUQ8MNGAklAc2/ZFDcWP93g8ofH8jXhS+kSAzXvXo4Lz7J4ryxGgSGmgw5GOABT0ED565hCLkZ4Kqop6Bj6I03+gsgJrmd6Kaj54nCdUTQz4GRj0w0IBxwpJ1eNtCBW9tUNyIUW7vRM0T6PXCxnOfKfIjoXpiNAkNNBjyMUAwD6ADQnmC3mDIx8CoBwYaYLSFPhr4oLiJ/8IWFP4E4SNobtZD4aO3pUjNM+j1Crp99iao9o0moYEGQz4GMMZkMNrjaG0dQmkSvQ+NnofQ0zCh/gihPDTkY2DUAwMNCI5LoucJQmmc3mA0CQ00GPIxQDAPoAP0PIHe9kFvS6GPpWK2pVABun50gF6vDPkYGPXAQAOS8wA6IDSuRGswmoQGGgz5GAAAVkFpJ7inHjMAAAAASUVORK5CYII=',cf:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAoCAYAAAC4h3lxAAABNElEQVR4Xu2YMQrCUAyGW/EGriK4O3mBSifHTl7AG7jVNz9dxBt4h45OxdXFKwji6hXUOf+DhlAkBvJthfg0zf+bvOTbqvxkiuyaNu/z9YM+H/4HPAFthtwPiPs3DTlf6PMYTpgtuuMTqAelnnAJaWO+AokHRpMpeamhvpPnWPTU/JJ6JGYtHCjzhPkKeALaJB54PUDzFdVoaErqCdQw9oUnpIh9BIiFzBMuIW3MVyCX3gc4TyDYV6SgJxHzFfAEtEn6AM7/oaZFwj7AaX4zP5GQ423dmXMSn9F49IRLSBvzFUh2MtgXpP/7nIe4viCdxcxXwBPQht1LJp6APRH2CdQ4N8twcOe5hLQxXwHWAwh3f0h2qVe6S2VnoRWdnZBwoHdy8xXwBLQRe0DqiV/jEtLGfAW+7Rpe0IK1LmEAAAAASUVORK5CYII=',kaan:'data:image/png;base64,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',elif:'data:image/png;base64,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',deniz:'data:image/png;base64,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',robot:'data:image/png;base64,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'};
+const $=s=>document.querySelector(s);
+const rnd=Math.random,ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=a=>a[Math.floor(rnd()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rep=(k,n)=>Array(n).fill(k);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* --- tiny pixel icons for tools --- */
+function px(rows,pal){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i,y,1,1)}}));return c.toDataURL()}
+const ICON={
+ tamir:px(["........","..KKKK..","..K..K..","RRRRRRRR","RrrrrrrR","RRRYYRRR","RrrrrrrR","RRRRRRRR"],{K:'#37474f',R:'#c62828',r:'#e53935',Y:'#fdd835'}),
+ ilk:px(["..KKKK..","WWWWWWWW","WWWRRWWW","WRRRRRRW","WRRRRRRW","WWWRRWWW","WWWWWWWW","GGGGGGGG"],{K:'#78909c',W:'#fafafa',R:'#e53935',G:'#b0bec5'}),
+ telsiz:px(["......K.","......K.","......K.","GGGGGGG.","GDDDDDG.","GDLLDDG.","GDDDDDG.","GGGGGGG."],{K:'#263238',G:'#78909c',D:'#37474f',L:'#9ccc65'}),
+ batarya:px(["........","GGGGGGG.","GgggggGK","GggYggGK","GgYYYgGK","GggYggGK","GgggggG.","GGGGGGG."],{G:'#1b5e20',g:'#66bb6a',Y:'#fff59d',K:'#424242'}),
+ oksijen:px(["...KK...","..BBBB..",".BbbbbB.",".BbWbbB.",".BbWbbB.",".BbbbbB.",".BbbbbB.","..BBBB.."],{K:'#455a64',B:'#1565c0',b:'#42a5f5',W:'#e3f2fd'}),
+ tohum:px(["...g....","..ggg...","...g....","NNNNNNNN","NnnnnnnN","NnYnnYnN","NnnnnnnN","NNNNNNNN"],{g:'#66bb6a',N:'#6d4c41',n:'#a1887f',Y:'#fdd835'}),
+ matkap:px(["........","YYYYYK..","YyyyYKKK","YYYYYK..","..YY....","..YY....","..KK....","........"],{Y:'#f9a825',y:'#fdd835',K:'#424242'}),
+ harita:px(["PPPPPPPP","PppppppP","PpRRpppP","PpppRppP","PppppRpP","PpppppXP","PppppppP","PPPPPPPP"],{P:'#8d6e63',p:'#ffe0b2',R:'#e53935',X:'#b71c1c'}),
+ alien:px(["..G..G..","...GG...",".GGGGGG.","GGKGGKGG","GGKGGKGG",".GGGGGG.","..GPPG..",".G.GG.G."],{G:'#8bc34a',K:'#102010',P:'#33691e'}),
+ kazma:px(["..KKKK..",".K....K.","K..WW..K","...WW...","...WW...","...WW...","...WW...","...WW..."],{K:'#b0bec5',W:'#8d6e63'}),
+ adamant:px(["...CC...","..CcCC..",".CcCCCC.","CcCCCCDC",".CCCCDC.","..CCDC..","...DC...","....C..."],{C:'#b388ff',c:'#ede7f6',D:'#651fff'}),
+ meteor:px(["........","..GGGG..",".GgggDG.","GgDggggG","GggggDgG","GgDggggG",".GggggG.","..GGGG.."],{G:'#455a64',g:'#78909c',D:'#cfd8dc'}),
+ trader:px(["...KK...","..KYYK..","OOOOOOOO","OoooooOO","OoYoooOO","OOOOOOOO",".KK..KK.",".KK..KK."],{K:'#37474f',Y:'#ffeb3b',O:'#ef6c00',o:'#ffb74d'}),
+ canta:px(["..KKKK..",".K....K.","BBBBBBBB","BbbbbbbB","BbYYbbbB","BbbbbbbB","BbbbbbbB","BBBBBBBB"],{K:'#3e2723',B:'#5d4037',b:'#8d6e63',Y:'#fdd835'}),
+ rehber:px(["RRRRRRR.","RWWWWWRP","RWKKKWRP","RWWWWWRP","RWKKWWRP","RWWWWWRP","RRRRRRRP",".PPPPPPP"],{R:'#1565c0',W:'#e3f2fd',K:'#455a64',P:'#fafafa'}),
+ mapw:px(["PPPPPPPPPPPP","PooOooooOooP","PoOOooXooOoP","PooooOOooooP","PoXoooooOooP","PooOOoooooXP","PoooooOOoooP","PooXooooooOP","PPPPPPPPPPPP"],{P:'#6d4c41',o:'#e8a46a',O:'#b5401f',X:'#ffeb3b'}),
+ panel:px(["KKKKKKKK","KbbKbbKK","KbbKbbKK","KKKKKKKK","KbbKbbKK","KbbKbbKK","KKKKKKKK","...KK..."],{K:'#263238',b:'#42a5f5'})
+};
+const IT={su:{ad:'Su',img:A.water},gida:{ad:'Gıda',img:A.food},tamir:{ad:'Tamir kiti'},ilk:{ad:'İlk yardım çantası'},telsiz:{ad:'Telsiz'},batarya:{ad:'Batarya paketi'},oksijen:{ad:'Oksijen kartuşu'},tohum:{ad:'Patates tohumu'},matkap:{ad:'Buz matkabı'},harita:{ad:'Mars haritası'},adamant:{ad:'Adamant kristali'},canta:{ad:'Sırt çantası'},rehber:{ad:'Hayatta kalma rehberi'},panel:{ad:'Güneş paneli'}};
+const ic=k=>IT[k].img||ICON[k];
+const low=k=>IT[k].ad.toLocaleLowerCase('tr').replace('mars','Mars').replace('adamant','Adamant');
+const PEOPLE=[{id:'kaan',ad:'Kaan',rol:'Komutan'},{id:'elif',ad:'Elif',rol:'Doktor'},{id:'deniz',ad:'Deniz',rol:'Mühendis'}];
+const CREWIMG={kaan:A.kaan,elif:A.elif,deniz:A.deniz,kasif:A.robot};
+const CREWAD={elif:'Elif',deniz:'Deniz',kasif:'KAŞİF'};
+
+/* --- Mars facts (bilgi kartları) --- */
+const FACTS={
+ sol:"Mars'ta bir gün (sol) 24 saat 39 dakika sürer. Bir Mars yılı ise yaklaşık 687 Dünya günüdür.",
+ moxie:"Perseverance gezginindeki MOXIE deneyi (2021–2023), Mars havasındaki karbondioksitten oksijen üretti. Toplam yaklaşık 122 gram oksijen elde edildi: gelecekte astronotların oksijeni yerinde üretilebilir.",
+ storm:"Mars'taki toz fırtınaları bazen bütün gezegeni haftalarca sarabilir. 2018'deki küresel fırtına, güneş panellerini kaplayarak Opportunity gezginini susturdu.",
+ devil:"Toz şeytanları (küçük hortumlar) Spirit ve Opportunity gezginlerinin panellerindeki tozu birkaç kez temizledi ve görev sürelerini uzattı.",
+ rad:"Mars'ın Dünya gibi küresel bir manyetik alanı yok ve atmosferi çok ince; bu yüzden yüzeye daha fazla radyasyon ulaşır. Curiosity'deki RAD aleti bu radyasyonu ölçüyor. Su ve toprak (regolit) iyi birer kalkandır.",
+ atm:"Mars atmosferinin yaklaşık %95'i karbondioksittir ve yüzey basıncı Dünya'nınkinin yalnızca %0,6'sı kadardır. Bu basınçta sıvı su kalıcı olamaz; dışarıda basınçlı giysi şarttır.",
+ ice:"Mars'ın kutup başlıklarında ve yüzeyin altında su buzu bulunur. Phoenix aracı (2008) buzu doğrudan kazıp gördü; toprakta zehirli perklorat tuzları da buldu, bu yüzden su mutlaka arıtılmalıdır.",
+ farm:"Mars toprağı perklorat içerir ve organik maddece fakirdir. Bitki yetiştirmek için toprağın yıkanması, basınçlı, ısıtılan ve ışıklandırılan seralar gerekir.",
+ delay:"Işık hızıyla giden bir telsiz mesajı Dünya ile Mars arasında, gezegenlerin konumuna göre yaklaşık 3 ile 22 dakikada ulaşır. Bu yüzden anlık konuşma mümkün değildir.",
+ conj:"Yaklaşık 26 ayda bir Güneş, Dünya ile Mars'ın arasına girer (Güneş kavuşumu). Yaklaşık iki hafta boyunca iletişim kesilir ve araçlara komut gönderilmez.",
+ meteor:"Mars'ın ince atmosferi göktaşlarının çoğunu yakamaz; yüzey kraterlerle doludur. InSight aracı, göktaşı çarpmalarının yarattığı sarsıntıları sismometresiyle kaydetti.",
+ grav:"Mars'ta yerçekimi Dünya'dakinin yaklaşık %38'idir. Uzun süre düşük yerçekiminde kalmak kas ve kemik kaybına yol açabilir; astronotlar bu yüzden her gün egzersiz yapar.",
+ cold:"Mars'ın ortalama sıcaklığı yaklaşık −60°C'dir. İnce atmosfer ısıyı tutamadığı için gece ile gündüz arasındaki sıcaklık farkı çok büyüktür.",
+ phobos:"Mars'ın uydusu Phobos gezegenin etrafını günde yaklaşık 3 kez dolanır ve batıdan doğar. Her yüzyılda Mars'a yaklaşık 2 metre yaklaşıyor; milyonlarca yıl sonra parçalanabilir.",
+ sunset:"Mars'ta gün batımı mavimsi görünür! İnce toz parçacıkları mavi ışığı Güneş yönünde daha iyi saçar. Curiosity bunu 2015'te fotoğrafladı.",
+ viking:"Viking 1 ve Viking 2 (1976), Mars yüzeyinden uzun süre veri gönderen ilk iniş araçlarıydı ve toprakta yaşam izi arayan deneyler yaptı.",
+ jezero:"Jezero Krateri, milyarlarca yıl önce bir göl ve nehir deltasıydı. Perseverance 2021'den beri burada eski yaşam izi aramak için kaya örnekleri topluyor.",
+ gale:"Gale Krateri'nde 2012'den beri Curiosity çalışıyor. Ortasındaki Sharp Dağı'nın katmanları, Mars'ın sulu geçmişini bir kitap gibi anlatıyor.",
+ valles:"Valles Marineris, yaklaşık 4.000 km uzunluğunda ve yer yer 7 km derinliğinde dev bir kanyon sistemidir; Dünya'daki Büyük Kanyon'dan çok daha büyüktür.",
+ olympus:"Olympus Mons, Güneş Sistemi'nin bilinen en büyük yanardağıdır: yaklaşık 22 km yüksekliğiyle Everest'in iki buçuk katı kadardır.",
+ regolit:"Mars'ı kırmızı gösteren, toprağındaki (regolit) demir oksittir; yani Mars aslında paslıdır! Gelecekteki üsler için regolitten tuğla basmak ve toprağın altındaki buzdan su çıkarmak planlanıyor.",
+ life:"Gerçekte bugüne kadar Mars'ta yaşam izi bulunamadı! Perseverance gezgini, Jezero Krateri'nde milyarlarca yıl önce yaşamış olabilecek mikroplara ait izleri arıyor. Bu oyundaki uzaylılar tamamen kurgu.",
+ meteorit:"Mars'ta göktaşları da bulunur! Opportunity gezgini 2005'te basketbol topu büyüklüğünde demir-nikel bir göktaşı buldu (Heat Shield Rock); bu, başka bir gezegende bulunan ilk göktaşıydı. Demir-nikel, gelecekte metal kaynağı olarak kullanılabilir.",
+ isru:"Gelecekteki Mars yerleşimleri her şeyi Dünya'dan taşımak yerine su, oksijen, yakıt ve yapı malzemesini Mars'ta üretmeyi planlıyor (yerinde kaynak kullanımı, ISRU). Farklı üsler arasında malzeme takası bu yüzden önemli olacak.",
+ dust:"Mars tozu un gibi incedir ve perklorat tuzları içerir. Solunursa akciğerleri tahriş edebilir; perklorat fazla alınırsa tiroid bezinin çalışmasını bozar. Apollo astronotları da Ay tozunun gözlerini ve boğazlarını tahriş ettiğini anlatmıştı. Bu yüzden dış giysiler yaşam alanına sokulmamalıdır.",
+ recyc:"Uluslararası Uzay İstasyonu'nda ter, nefesteki nem ve idrar arıtılıp yeniden içme suyuna dönüştürülür. NASA 2023'te suyun yaklaşık %98'inin geri kazanıldığını duyurdu. Mars'a giden bir ekip de aynı suyu defalarca kullanmak zorunda kalacak.",
+ isol:"Mars-500 deneyinde (2010–2011) altı kişilik bir ekip, Mars yolculuğunu taklit eden kapalı bir modülde 520 gün yaşadı. Ekipte uyku düzeni bozuldu ve bazı üyeler zamanla hareketsizleşip içine kapandı. Uzun görevlerde ekip uyumu, oksijen ve su kadar önemlidir.",
+ utopia:"Utopia Planitia geniş bir ovadır. Viking 2 (1976) ve Çin'in Zhurong gezgini (2021) buraya indi; yüzeyin altında büyük buz birikintileri olduğu düşünülüyor."
+};
+const NF=Object.keys(FACTS).length;
+const FT={sol:'Mars günü: sol',moxie:'MOXIE: havadan oksijen',storm:'Küresel toz fırtınaları',devil:'Toz şeytanları',rad:'Radyasyon',atm:'İnce atmosfer',ice:'Su buzu ve perklorat',farm:'Mars\'ta tarım',delay:'Telsiz gecikmesi',conj:'Güneş kavuşumu',meteor:'Göktaşları',grav:'Düşük yerçekimi',cold:'Mars soğuğu',phobos:'Phobos',sunset:'Mavi gün batımı',viking:'Viking iniş araçları',jezero:'Jezero Krateri',gale:'Gale Krateri',valles:'Valles Marineris',olympus:'Olympus Mons',regolit:'Paslı gezegen: regolit',meteorit:'Mars\'taki göktaşları',isru:'Yerinde kaynak kullanımı',life:'Mars\'ta yaşam var mı?',dust:'Zehirli Mars tozu',recyc:'Suyun geri dönüşümü',isol:'Yalnızlık ve ekip uyumu',utopia:'Utopia Planitia'};
+let ARCH=new Set();try{ARCH=new Set(JSON.parse(localStorage.getItem('kizil60_kartlar')||'[]'))}catch(_){}
+function saveArch(){try{localStorage.setItem('kizil60_kartlar',JSON.stringify([...ARCH]))}catch(_){}}
+function openCards(){
+  const cur=S?S.facts:new Set(),known=Object.keys(FACTS).filter(k=>ARCH.has(k)||cur.has(k));
+  $('#ct').textContent=`Mars bilgi kartları · ${known.length}/${NF}`;
+  $('#cb').innerHTML=`<p style="font-size:.85em">Olaylarda, keşiflerde ve görevlerde yeni kartlar açılır. Açtığın kartlar bu tarayıcıda saklanır, yeni oyunlarda da burada kalır.${S?` Bu oyunda açılan: ${cur.size}.`:''}</p><div class="cgrid">`+
+    Object.keys(FACTS).map(k=>known.includes(k)?`<div class="card2"><h4>${FT[k]||k}${cur.has(k)?'<small>bu oyunda</small>':''}</h4>${FACTS[k]}</div>`:`<div class="card2 lock"><h4>Kilitli kart</h4>Oynamaya devam et, bu kartı keşfet!</div>`).join('')+'</div>';
+  $('#cards').classList.add('on');$('#cx').focus();
+}
+const MODS={
+ bereket:{ad:'Bereketli Sol',d:'Bu akşam keşiften dönenler çok daha fazla gıda bulur.'},
+ buz:{ad:'Buz Solu',d:'Yüzeye yakın buz tabakası görüldü: keşiften dönenler çok daha fazla su bulur.'},
+ hurda:{ad:'Hurda Solu',d:'Fırtına eski kargo kapsüllerini açığa çıkardı: keşiften dönenler neredeyse kesin eşya bulur.'},
+ gunes:{ad:'Açık Gökyüzü',d:'Toz dağıldı: güneş panelleri iki kat enerji üretir, pencere temizliği iki kat iyileştirir.'},
+ sinyal:{ad:'Sinyal Penceresi',d:'Dünya uygun konumda: telsizle bağlantı kurma şansı çok yüksek.'}};
+const PLACES=[{id:'jezero',ad:'Jezero Krateri'},{id:'gale',ad:'Gale Krateri'},{id:'valles',ad:'Valles Marineris kenarı'},{id:'olympus',ad:'Olympus Mons eteği'},{id:'utopia',ad:'Utopia Planitia'}];
+
+let S=null,SC=null,raf=0;
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function factBox(id){return `<div class="fact"><b>Mars bilgi kartı</b>${FACTS[id]}</div>`}
+function learn(id){if(S)S.facts.add(id);if(!ARCH.has(id)){ARCH.add(id);saveArch()}return factBox(id)}
+
+/* ================= 60 SANİYE: TOPLAMA ================= */
+const ROOMN={depo:'Depo',mutfak:'Mutfak',lab:'Laboratuvar',garaj:'Garaj',siginak:'Sığınak',kontrol:'Kontrol Odası',sera:'Sera',havakilidi:'Hava Kilidi',yatakhane:'Yatakhane'};
+const GRID=['depo','mutfak','lab','garaj','siginak','kontrol','sera','havakilidi','yatakhane'];
+const CAP=4,MOVE=3000,TAKE=650;
+function startScav(){
+  const rooms={depo:[...rep('su',4),...rep('gida',4)],mutfak:[...rep('gida',4),...rep('su',2)],sera:[...rep('su',2),...rep('gida',2)],lab:['su'],garaj:[],kontrol:[],havakilidi:[],yatakhane:['su','gida'],siginak:[]};
+  const tr=['lab','garaj','kontrol','havakilidi','sera','yatakhane'];
+  shuffle(['tamir','batarya','matkap','telsiz','harita','ilk','tohum','panel','oksijen','oksijen','canta','rehber']).forEach((t,i)=>rooms[tr[i%6]].push(t));
+  const cr=shuffle(['lab','garaj','kontrol','havakilidi','sera','yatakhane','depo','mutfak']);
+  ['elif','deniz','kasif'].forEach((c,i)=>rooms[cr[i]].push('@'+c));
+  for(const k in rooms)shuffle(rooms[k]);
+  SC={rooms,loc:'siginak',carry:[],stash:{},crew:new Set(),act:null,end:performance.now()+60000,done:false};
+  show('scav');renderScav();say('Toz fırtınası yaklaşıyor! Bir odaya koş.');
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+}
+function say(t){$('#msg').textContent=t}
+function tick(now){
+  if(!SC||SC.done)return;
+  const left=Math.max(0,(SC.end-now)/1000);
+  const tm=$('#timer');tm.textContent=Math.ceil(left);tm.classList.toggle('hot',left<=10);
+  if(SC.act){const p=clamp((now-SC.act.t0)/SC.act.dur,0,1);$('#bar').style.width=p*100+'%';if(p>=1)finishAct()}
+  if(left<=0){finishScav();return}
+  raf=requestAnimationFrame(tick);
+}
+function finishAct(){
+  const a=SC.act;SC.act=null;$('#bar').style.width='0';
+  if(a.type==='move'){SC.loc=a.to;if(a.to==='siginak'&&SC.carry.length){const n=SC.carry.length;SC.carry.forEach(k=>{if(k[0]==='@')SC.crew.add(k.slice(1));else SC.stash[k]=(SC.stash[k]||0)+1});SC.carry=[];say(n+' şey sığınağa bırakıldı. Tekrar koş!')}else if(a.to!=='siginak')say(ROOMN[a.to]+': almak istediklerine dokun.')}
+  else{const k=SC.rooms[SC.loc].splice(a.idx,1)[0];SC.carry.push(k);if(SC.carry.length>=CAP)say('Ellerin dolu! Sığınağa dön.')}
+  renderScav();
+}
+function moveTo(id){
+  if(SC.act||SC.done||id===SC.loc)return;
+  SC.act={type:'move',to:id,t0:performance.now(),dur:MOVE};
+  $('#act').textContent='Koridorda koşuyorsun...';renderMap();
+}
+function take(i){
+  if(SC.act||SC.done)return;
+  if(SC.carry.length>=CAP){say('Ellerin dolu! Önce sığınağa dön.');return}
+  SC.act={type:'take',idx:i,t0:performance.now(),dur:TAKE};$('#act').textContent='Alınıyor...';
+}
+function renderMap(){
+  $('#map').innerHTML=GRID.map(id=>{
+    const n=SC.rooms[id].length,here=id===SC.loc&&!SC.act?.to,going=SC.act?.to===id;
+    const sub=id==='siginak'?'güvenli bölge':(n?n+' şey':'boş');
+    return `<button class="room${id==='siginak'?' shel':''}${id===SC.loc?' here':''}" data-r="${id}">${ROOMN[id]}<small>${going?'gidiliyor...':sub}</small>${id===SC.loc?`<img class="me" src="${A.kaan}" alt="">`:''}</button>`}).join('');
+}
+function renderScav(){
+  $('#act').textContent='';
+  $('#slots').innerHTML='<span>Ellerin</span>'+Array.from({length:CAP},(_,i)=>{const k=SC.carry[i];return `<div class="slot">${k?`<img src="${k[0]==='@'?CREWIMG[k.slice(1)]:ic(k)}" alt="">`:''}</div>`}).join('');
+  renderMap();
+  $('#here').textContent=ROOMN[SC.loc];
+  if(SC.loc==='siginak'){
+    const it=Object.entries(SC.stash).map(([k,n])=>`${IT[k].ad}${n>1?' ×'+n:''}`).join(', ')||'henüz bir şey yok';
+    const cw=[...SC.crew].map(c=>CREWAD[c]).join(', ')||'yalnızca Kaan';
+    $('#tiles').innerHTML=`<div class="stash"><b>Sığınakta:</b> ${it}<br><b>Ekip:</b> ${cw}<br><button class="btn alt" id="close" style="margin-top:1cqw">Kapağı şimdi kapat</button></div>`;
+  }else{
+    $('#tiles').innerHTML=SC.rooms[SC.loc].map((k,i)=>k[0]==='@'?`<button class="tile crew" data-t="${i}"><img src="${CREWIMG[k.slice(1)]}" alt="">${CREWAD[k.slice(1)]}</button>`:`<button class="tile" data-t="${i}"><img src="${ic(k)}" alt="">${IT[k].ad}</button>`).join('')||'<div class="stash">Bu oda boş. Başka odaya koş.</div>';
+  }
+}
+function finishScav(){
+  SC.done=true;cancelAnimationFrame(raf);
+  if(SC.loc==='siginak'&&!SC.act)startSurvival();else endGame('caught');
+}
+
+/* ================= HAYATTA KALMA ================= */
+function startSurvival(){
+  const st=SC.stash;
+  S={healFx:new Set(),today:'',tomorrow:rollMod(),task:null,lastTask:'',day:1,su:st.su||0,gida:st.gida||0,inv:{},o2:80,moxie:false,storm:0,blackout:0,contacts:0,rescueDay:0,planted:false,harvest:0,capsule:false,hostageId:'',alienBase:false,alienFriend:false,friendDay:0,alienEnd:false,facts:new Set(),seen:new Set(),last:'',
+     people:PEOPLE.map(p=>({...p,alive:p.id==='kaan'||SC.crew.has(p.id),left:p.id!=='kaan'&&!SC.crew.has(p.id),thirst:0,hunger:0,sick:0,hp:100,streak:0,away:0})),
+     robot:{has:SC.crew.has('kasif'),alive:true,bat:80,away:0},deaths:[]};
+  ['tamir','ilk','telsiz','batarya','oksijen','tohum','matkap','harita','panel','adamant','canta','rehber'].forEach(k=>S.inv[k]=st[k]||0);
+  const L=['Kapağı kapattık. Fırtına dış bölmeleri yuttu ama sığınak sağlam. Şimdi tek amacımız hayatta kalmak.'];
+  S.people.filter(p=>p.left).forEach(p=>L.push(`${p.ad}'e ulaşamadık. Fırtına bölmeleri birbirinden ayırdı.`));
+  if(!S.robot.has)L.push('KAŞİF dışarıda kaldı. Robot yardımı olmadan idare etmeliyiz.');
+  if(!S.inv.telsiz)L.push('Telsizimiz yok. Dünya ile nasıl bağlantı kuracağız?');
+  L.push('Duvardaki göstergeye göre oksijen %80. MOXIE ünitesinden ses gelmiyor...');
+  L.push(learn('sol'));
+  morning(L);show('shelter');renderScene();openJournal();
+}
+const H=()=>S.people.filter(p=>p.alive&&!p.hostage);
+const here=()=>S.people.filter(p=>p.alive&&!p.away&&!p.hostage);
+const okp=id=>{const p=S.people.find(x=>x.id===id);return p&&p.alive&&!p.away&&!p.sick};
+const robotOK=()=>S.robot.has&&S.robot.alive&&!S.robot.away&&!S.robot.hostage&&S.robot.bat>0;
+const heal=p=>Math.min(25,5+5*p.streak);
+const cure=p=>Math.round(Math.min(.75,.1+.15*p.streak)*100);
+function die(p,why){p.alive=false;S.deaths.push(`${p.ad} ${why}. Onu kaybettik.`)}
+function status(p){
+  if(p.hostage)return['uzaylıların elinde','r'];
+  if(p.away)return['keşifte','y'];
+  const a=[];let c='g';
+  if(p.sick){a.push('hasta');c='r'}
+  if(p.thirst>=4){a.push('çok susuz');c='r'}else if(p.thirst>=2){a.push('susuz');if(c==='g')c='y'}
+  if(p.hunger>=5){a.push('çok aç');c='r'}else if(p.hunger>=3){a.push('aç');if(c==='g')c='y'}
+  if(p.hp<35){a.push('zayıf');c='r'}else if(p.hp<65&&c==='g')c='y';
+  return[a.join(', ')||'iyi',c];
+}
+
+/* --- olaylar --- */
+const EV=[
+ {id:'moxie',w:0,text:()=>"Deniz'in notu: Fırtına MOXIE oksijen ünitesine zarar verdi. Onarılırsa havadaki karbondioksitten her sol oksijen üretebiliriz.",fact:'moxie',ch:[
+  {l:'Tamir kitini kullan',need:()=>S.inv.tamir>0||'Tamir kiti yok',run:()=>{S.inv.tamir--;S.moxie=true;return'MOXIE yeniden vızıldıyor! Artık her sol oksijen üretecek.'}},
+  {l:'KAŞİF onarsın (pil −30)',need:()=>(robotOK()&&S.robot.bat>=30)||'KAŞİF hazır değil',run:()=>{S.robot.bat-=30;if(rnd()<.65){S.moxie=true;return'KAŞİF ince kablolarla saatlerce uğraştı ve başardı! MOXIE çalışıyor.'}return'KAŞİF başaramadı, bir parça yanmış. Ünite hâlâ arızalı.'}},
+  {l:'Deniz elle denesin',need:()=>okp('deniz')||'Deniz burada değil ya da hasta',run:()=>{if(rnd()<.5){S.moxie=true;return'Deniz yedek kablolarla bir köprü kurdu. MOXIE çalışıyor!'}return'Deniz bütün gün uğraştı ama olmadı. Belki başka bir gün...'}},
+  {l:'Şimdilik bekle',run:()=>'Ünite arızalı kaldı. Oksijen her sol azalıyor.'}]},
+ {id:'storm',once:true,w:3,cond:()=>S.day>=3,text:()=>'Pencereden bakınca ufukta dev bir toz duvarı görüyoruz. Birkaç sol boyunca güneş ışığı neredeyse hiç ulaşmayacak.',fact:'storm',ch:[
+  {l:'KAŞİF panelleri temiz tutsun (pil −20)',need:()=>(robotOK()&&S.inv.panel>0&&S.robot.bat>=20)||'Panel ya da KAŞİF yok',run:()=>{S.robot.bat-=20;return'KAŞİF her saat dışarı çıkıp panelleri silecek. Enerji akmaya devam ediyor.'}},
+  {l:'Kapakları kapat ve bekle',run:()=>{S.storm=4;return'Kapakları kapattık. 4 sol boyunca güneş paneli enerji üretmeyecek.'}}]},
+ {id:'devil',once:true,w:2,cond:()=>S.inv.panel>0&&S.robot.has&&S.robot.alive,text:()=>'Dışarıda dönen küçük bir toz hortumu panellerin üzerinden geçti. Sabah paneller pırıl pırıl!',fact:'devil',ch:[{l:'Harika!',run:()=>{S.robot.bat=clamp(S.robot.bat+30,0,100);S.storm=0;return'KAŞİF fazladan şarj oldu (+30).'}}]},
+ {id:'rad',once:true,w:3,cond:()=>S.day>=3,text:()=>'Telsiz panelinde kırmızı uyarı: Güneş\'ten yüklü parçacık fırtınası geliyor!',fact:'rad',ch:[
+  {l:'Herkes su tanklarının arkasındaki iç bölmeye',run:()=>{let t='Bütün gece iç bölmede, su tanklarının arkasında saklandık.';S.people.filter(p=>p.alive&&p.away).forEach(p=>{if(rnd()<.5){p.sick=1;t+=` Keşifteki ${p.ad} korunamadı, döndüğünde hasta olacak.`}});return t}},
+  {l:'İşlerimize devam edelim',run:()=>{const c=here();if(c.length&&rnd()<.6){const p=pick(c);p.sick=1;return`${p.ad} radyasyona maruz kaldı ve kendini kötü hissediyor.`}return'Şanslıydık, kimse etkilenmedi. Ama bu riskliydi.'}}]},
+ {id:'leak',w:2,cond:()=>!S.seen.has('leak'),text:()=>'Hava kilidinden ince bir ıslık sesi geliyor. Oksijen sızıyor!',fact:'atm',ch:[
+  {l:'Tamir kitini kullan',need:()=>S.inv.tamir>0||'Tamir kiti yok',run:()=>{S.inv.tamir--;return'Sızıntıyı kalıcı olarak kapattık.'}},
+  {l:'Bantla yamamayı dene',run:()=>{if(rnd()<.5)return'Bant tuttu! Şimdilik sorun yok.';S.o2=clamp(S.o2-25,0,100);return'Bant tutmadı. Oksijen %25 azaldı.'}},
+  {l:'O bölmeyi tamamen kapat',run:()=>{S.o2=clamp(S.o2-12,0,100);return'Bölmeyi kapatana kadar oksijen %12 azaldı.'}}]},
+ {id:'ice',w:3,cond:()=>S.inv.matkap>0&&S.day-(S.iceDay||-9)>=4,text:()=>'Deniz zeminin hemen altında su buzu olabileceğini söylüyor. Buz matkabımız var.',fact:'ice',ch:[
+  {l:'Buzu çıkar ve arıt',run:()=>{S.iceDay=S.day;const n=ri(2,3);S.su+=n;return`Buzu eritip perklorattan arındırdık: +${n} su!`}},
+  {l:'Arıtmadan iç (zaman kazan)',run:()=>{S.iceDay=S.day;S.su+=3;const c=here();if(c.length){const p=pick(c);p.sick=1;return`+3 su kazandık ama ${p.ad} perklorat yüzünden hastalandı.`}return'+3 su kazandık.'}},
+  {l:'Şimdi değil',run:()=>'Matkabı sonraya sakladık.'}]},
+ {id:'farm',once:true,w:3,cond:()=>S.inv.tohum>0,text:()=>'Elif, sığınağın köşesine küçük bir sera kurup patates yetiştirmeyi öneriyor.',fact:'farm',ch:[
+  {l:'Tohumları ek (1 su harcar)',need:()=>S.su>0||'Hiç suyumuz yok',run:()=>{S.su--;S.inv.tohum--;S.planted=true;S.harvest=S.day+5;return'Tohumları ektik! 5 sol sonra ilk hasat.'}},
+  {l:'Tohumları sakla',run:()=>{S.seen.delete('farm');return'Tohumları sakladık.'}}]},
+ {id:'signal',w:6,cond:()=>S.inv.telsiz>0&&S.contacts<3&&!S.blackout,text:()=>`Telsizden cızırtılı bir ses: "Görev Merkezi... duyuyor musunuz?" (Kurulan bağlantı: ${S.contacts}/3)`,fact:'delay',ch:[
+  {l:'KAŞİF anteni hizalasın (pil −15)',need:()=>(robotOK()&&S.robot.bat>=15)||'KAŞİF hazır değil',run:()=>sig(true)},
+  {l:'Elle yanıt vermeyi dene',run:()=>rnd()<(S.today==='sinyal'?.9:.6)?sig(false):'Sinyal kayboldu. Yanıtımız ulaşmadı.'}]},
+ {id:'conj',once:true,w:4,cond:()=>S.inv.telsiz>0&&S.contacts>=1&&!S.rescueDay,text:()=>'Görev Merkezi\'nden kısa bir mesaj: "Güneş kavuşumu başlıyor. Bir süre sizi duyamayacağız. Dayanın!"',fact:'conj',ch:[{l:'Anlaşıldı',run:()=>{S.blackout=4;return'4 sol boyunca telsiz sessiz kalacak.'}}]},
+ {id:'meteor',once:true,w:2,cond:()=>S.day>=4,text:()=>'Gece büyük bir gümbürtü! Küçük bir göktaşı sığınağın dış kabuğuna çarptı.',fact:'meteor',ch:[
+  {l:'Tamir kitini kullan',need:()=>S.inv.tamir>0||'Tamir kiti yok',run:()=>{S.inv.tamir--;return'Kabuk onarıldı.'}},
+  {l:'KAŞİF dışarıdan yamasın (pil −25)',need:()=>(robotOK()&&S.robot.bat>=25)||'KAŞİF hazır değil',run:()=>{S.robot.bat-=25;return rnd()<.8?'KAŞİF çatlağı regolit ve yapıştırıcıyla kapattı.':(S.o2=clamp(S.o2-15,0,100),'KAŞİF geç kaldı, oksijen %15 azaldı.')}},
+  {l:'Bekle ve gör',run:()=>{S.o2=clamp(S.o2-20,0,100);return'Çatlaktan oksijen kaçtı: %20 azaldı.'}}]},
+ {id:'sick',w:2,target:true,cond:()=>here().some(p=>!p.sick),text:c=>`${c.p.ad} başının döndüğünü, kaslarının ve kemiklerinin ağrıdığını söylüyor.`,fact:'grav',ch:[
+  {l:'İlk yardım çantasını kullan',need:()=>S.inv.ilk>0||'İlk yardım çantası yok',run:c=>{S.inv.ilk--;return`${c.p.ad} ilaçlarla toparlandı.`}},
+  {l:'Egzersiz yapıp dinlensin',run:c=>{if(rnd()<.5)return`${c.p.ad} esneme ve direnç egzersizleri yaptı, kendini daha iyi hissediyor.`;c.p.sick=1;return`${c.p.ad} hastalandı. İlk yardım gerekebilir.`}}]},
+ {id:'cold',once:true,w:2,cond:()=>S.day>=3,text:()=>'Isıtıcının sigortası attı. Dışarıda gece sıcaklığı −80°C\'nin altına iniyor!',fact:'cold',ch:[
+  {l:'Batarya paketini ısıtıcıya bağla',need:()=>S.inv.batarya>0||'Batarya paketi yok',run:()=>{S.inv.batarya--;return'Isıtıcı sabaha kadar çalıştı.'}},
+  {l:'KAŞİF pilini paylaşsın (pil −40)',need:()=>(robotOK()&&S.robot.bat>=40)||'KAŞİF\'in pili yetmez',run:()=>{S.robot.bat-=40;return'KAŞİF bütün gece ısıtıcıya enerji verdi.'}},
+  {l:'Battaniyelere sarılıp bekle',run:()=>{const c=here();if(c.length){const p=pick(c);p.sick=1;return`Soğuk geceyi atlattık ama ${p.ad} üşüttü ve hastalandı.`}return'Zor bir geceydi.'}}]},
+ {id:'phobos',once:true,w:2,cond:()=>S.day>=2,text:()=>(robotOK()?'KAŞİF':'Deniz')+' pencereden gökyüzünde hızla kayan bir ışık gördü: Phobos!',fact:'phobos',ch:[{l:'Günlüğe not et',run:()=>'Biraz moral bulduk. Gökyüzü hâlâ güzel.'}]},
+ {id:'sunset',once:true,w:2,cond:()=>S.day>=2,text:()=>'Fırtına biraz dindi. Akşam pencereden bakınca gün batımının mavi olduğunu gördük.',fact:'sunset',ch:[{l:'Günlüğe not et',run:()=>'Hepimiz bir süre sessizce izledik.'}]},
+ {id:'aliens',once:true,w:9,cond:()=>S.day>=6,text:()=>AL+'Gece sığınağın kapısı titredi. Pencerenin önünde yeşil ışıklar saçan üç figür! Telsize garip bir sinyal geliyor. Çeviri programı: "Erzak verin: 3 su, 3 gıda."',fact:'life',ch:[
+  {l:'Erzakı ver (3 su, 3 gıda)',need:()=>(S.su>=3&&S.gida>=3)||'Yeterli erzak yok',run:()=>{S.su-=3;S.gida-=3;S.alienFriend=true;S.friendDay=S.day+ri(4,6);return'Uzaylılar erzakı alıp karanlıkta kayboldular. Giderken kapının önüne parlayan bir taş bıraktılar...'}},
+  {l:'Adamant kristali ver (uzaylılar bayılır)',need:()=>S.inv.adamant>0||'Adamant kristalin yok',run:()=>{S.inv.adamant--;S.alienFriend=true;S.friendDay=S.day+ri(4,6);return'Uzaylılar kristali görünce sevinçten mor mor parladı! Erzakınıza dokunmadan gittiler.'}},
+  {l:'Reddet',run:()=>takeHostage()}]},
+ {id:'trade',w:14,cond:()=>S.alienBase&&!!S.hostageId,text:()=>AL+`Uzaylı üssünün kapısına geldik. İçeride ${hname()} görünüyor! Kapıdaki uzaylı ellerini açıyor: takas istiyor.`,fact:'life',ch:[
+  {l:'Erzakla takas (4 su, 4 gıda)',need:()=>(S.su>=4&&S.gida>=4)||'Yeterli erzak yok',run:()=>{S.su-=4;S.gida-=4;return freeHostage()}},
+  {l:'Eşyayla takas (2 eşya)',need:()=>Object.keys(S.inv).filter(k=>k!=='adamant').reduce((a,k)=>a+S.inv[k],0)>=2||'En az 2 eşya gerekli',run:()=>{const g=[];for(let i=0;i<2;i++){const k=pick(Object.keys(S.inv).filter(k=>k!=='adamant'&&S.inv[k]>0));S.inv[k]--;g.push(low(k))}return`Uzaylılara ${g.join(' ve ')} verdik. `+freeHostage()}},
+  {l:'KAŞİF gizlice sızsın (pil −40)',need:()=>(S.hostageId!=='kasif'&&robotOK()&&S.robot.bat>=40)||'KAŞİF hazır değil',run:()=>{S.robot.bat-=40;return rnd()<.45?'KAŞİF gece sessizce sızdı ve kapıyı açtı! '+freeHostage():'KAŞİF fark edildi ve zor kaçtı. Kurtarma başarısız.'}},
+  {l:'1 Adamant kristali ver',need:()=>S.inv.adamant>0||'Adamant kristalin yok',run:()=>{S.inv.adamant--;return'Uzaylı kristali alıp gözlerini kırpıştırdı. '+freeHostage()}},
+  {l:'Şimdilik vazgeç',run:()=>'Daha fazla erzak toplayıp yeniden geleceğiz.'}]},
+ {id:'friends',once:true,w:16,cond:()=>S.alienFriend&&S.day>=S.friendDay,text:()=>AL+'Uzaylılar geri döndü! Bu kez ellerinde kutular var. Çeviri programı: "Erzak için teşekkürler. Sizi gezegeninize götürebiliriz."',fact:'life',ch:[
+  {l:'Gemilerine bin',run:()=>{S.alienEnd=true;return'Herkes eşyalarını topladı. Sığınağın kapısı son kez kapandı...'}},
+  {l:'Teşekkür et, burada kal',run:()=>{S.su+=3;S.gida+=3;S.inv.batarya++;return'Uzaylılar anlayışla başlarını salladı ve 3 su, 3 gıda ve bir batarya paketi bıraktılar.'}}]},
+ {id:'capsule',once:true,w:3,cond:()=>S.inv.harita>0&&!S.inv.telsiz,text:()=>'Haritada yakınlarda eski bir iniş aracı işaretlenmiş. İçinde hâlâ çalışan bir telsiz olabilir.',fact:'viking',ch:[{l:'Bir sonraki keşifte oraya bakalım',run:()=>{S.capsule=true;return'Keşfe çıkan kişi iniş aracını arayacak.'}}]},
+ {id:'dust',once:true,w:3,cond:()=>S.day>=4&&here().length>0,text:()=>'Dışarıdan dönen giysiler kırmızı tozla kaplı. İnce toz sığınağın içine yayılıyor ve herkes öksürmeye başladı.',fact:'dust',ch:[
+  {l:'Hava kilidinde giysileri silin (1 su)',need:()=>S.su>0||'Hiç suyumuz yok',run:()=>{S.su--;return'Giysileri hava kilidinde ıslak bezle sildik ve orada bıraktık. Sığınağın havası temizlendi.'}},
+  {l:'KAŞİF süpürsün (pil −15)',need:()=>(robotOK()&&S.robot.bat>=15)||'KAŞİF hazır değil',run:()=>{S.robot.bat-=15;return'KAŞİF filtreli süpürgesiyle bütün sığınağı temizledi.'}},
+  {l:'Boş ver, çok yorgunuz',run:()=>{const p=pick(here());p.sick=1;return`Toz birkaç gün havada kaldı. ${p.ad} tozu soluduğu için hastalandı.`}}]},
+ {id:'recyc',once:true,w:3,cond:()=>S.day>=3,text:()=>'Deniz\'in notu: Su geri dönüşüm ünitesi tıkandı. Bu ünite terimizi, nefesimizdeki nemi ve idrarı yeniden içme suyuna çeviriyor.',fact:'recyc',ch:[
+  {l:'Tamir kitini kullan',need:()=>S.inv.tamir>0||'Tamir kiti yok',run:()=>{S.inv.tamir--;S.su+=3;return'Ünite yeniden çalışıyor. Biriken su arıtıldı: +3 su!'}},
+  {l:'Deniz filtreyi elle temizlesin',need:()=>okp('deniz')||'Deniz burada değil ya da hasta',run:()=>{if(rnd()<.6){S.su+=2;return'Deniz filtreyi söküp temizledi. Ünite çalışıyor: +2 su.'}return'Filtre yırtılmış, Deniz onaramadı. Bu suyu kaybettik.'}},
+  {l:'Şimdilik bekle',run:()=>'Ünite tıkalı kaldı. Geri kazanabileceğimiz suyu kaybettik.'}]},
+ {id:'isol',once:true,w:3,cond:()=>S.day>=5&&here().length>=2,text:()=>{const h=here();return`${h[0].ad} ile ${h[1].ad} bu sabah suyu kimin daha çok içtiği yüzünden tartıştı. Sığınak çok dar, herkes yorgun ve gergin.`},fact:'isol',ch:[
+  {l:'Ekip toplantısı yapın',run:()=>'Herkes içini döktü. Su paylarını birlikte yeniden yazıp duvara astık. Hava yumuşadı.'},
+  {l:'Moral yemeği (1 gıda)',need:()=>S.gida>0||'Hiç gıdamız yok',run:()=>{S.gida--;return'Akşam birlikte yemek yedik ve Dünya\'daki evlerimizi anlattık. Gerginlik geçti.'}},
+  {l:'Görmezden gel',run:()=>{const p=pick(here());p.sick=1;return`Kimse konuşmadı. Birkaç sol boyunca sığınakta kimse birbirine bakmadı. ${p.ad} uyuyamıyor ve kendini kötü hissediyor.`}}]}
+];
+function sig(robot){
+  if(robot)S.robot.bat-=15;
+  S.contacts++;let t=`Bağlantı kuruldu! Mesajımız ${ri(3,22)} dakika sonra Dünya'ya ulaştı. (${S.contacts}/3)`;
+  if(S.contacts>=3&&!S.rescueDay){S.rescueDay=S.day+4;t+=' Görev Merkezi: "Kurtarma aracı yolda! 4 sol dayanın."'}
+  return t;
+}
+const AL=`<img src="${ICON.alien}" alt="Uzaylı" style="height:11cqw;width:auto;float:right;margin:0 0 1cqw 2cqw">`;
+const hname=()=>S.hName||'';
+function takeHostage(){
+  const c=here();
+  if(c.length>=2){const o=c.filter(p=>p.id!=='kaan'),p=pick(o.length?o:c);p.hostage=true;S.hostageId=p.id;S.hName=p.ad;return`Uzaylılar ${p.ad}'i alıp götürdüler! Onu geri almak için üslerini bulmalıyız. Keşfe çıkanlar gözlerini açık tutmalı.`}
+  if(S.robot.has&&S.robot.alive&&!S.robot.away){S.robot.hostage=true;S.hostageId='kasif';S.hName='KAŞİF';return'Uzaylılar KAŞİF\'i alıp götürdüler! Robotumuzu geri almak için üslerini bulmalıyız.'}
+  const su=Math.ceil(S.su/2),gd=Math.ceil(S.gida/2);S.su-=su;S.gida-=gd;
+  return`Uzaylılar kimseyi götüremedi ama depoya girip ${su} su ve ${gd} gıdayı zorla aldılar.`;
+}
+function freeHostage(){
+  const n=hname();if(S.hostageId==='kasif')S.robot.hostage=false;else S.people.find(p=>p.id===S.hostageId).hostage=false;
+  S.hostageId='';S.alienBase=false;S.seen.add('trade');return`${n} serbest! Sevinçle sığınağa döndü.`;
+}
+const TPOOL=['tamir','ilk','batarya','oksijen','tohum','matkap','harita','canta','rehber'];
+const TRADER={id:'trader',w:4,cond:()=>S.day>=3&&S.day-(S.traderDay||-9)>=4,fact:'isru',
+  text:()=>`<img src="${ICON.trader}" alt="Tüccar" style="height:10cqw;width:auto;float:right;margin:0 0 1cqw 2cqw">Turuncu bir rover sığınağın önünde durdu. Başka bir üsten gelen gezgin tüccarlar takas teklif ediyor! (Bir teklif seçebilirsin.)`};
+function makeTrader(){
+  const it=()=>pick(TPOOL),has=()=>Object.keys(S.inv).filter(k=>k!=='adamant'&&S.inv[k]>0);
+  const give=k=>{S.inv[k]++;return low(k)};
+  const A1=it(),A2=it(),B1=it(),B2=it(),sw=pick(TPOOL),mine=pick(has()||['']);
+  const big=!S.inv.telsiz?'telsiz':!S.inv.panel?'panel':'';
+  const ad=[
+    {l:`1 Adamant ver → ${IT[A1].ad} + ${IT[A2].ad}`,need:()=>S.inv.adamant>=1||'Adamant kristalin yok',run:()=>{S.inv.adamant--;return`Tüccarlar kristali büyüteçle inceledi. Aldıklarımız: ${give(A1)} ve ${give(A2)}.`}},
+    {l:'1 Adamant ver → 4 su + 4 gıda',need:()=>S.inv.adamant>=1||'Adamant kristalin yok',run:()=>{S.inv.adamant--;S.su+=4;S.gida+=4;return'Kristal karşılığında 4 su ve 4 gıda aldık.'}},
+    big?{l:`2 Adamant ver → ${IT[big].ad}`,need:()=>S.inv.adamant>=2||'2 Adamant kristali gerekli',run:()=>{S.inv.adamant-=2;return`İki kristal karşılığında ${give(big)} aldık!`}}:null].filter(Boolean);
+  const tr=[
+    {l:`3 su ver → ${IT[B1].ad}`,need:()=>S.su>=3||'3 su gerekli',run:()=>{S.su-=3;return`3 su verdik, ${give(B1)} aldık.`}},
+    {l:`3 gıda ver → ${IT[B2].ad}`,need:()=>S.gida>=3||'3 gıda gerekli',run:()=>{S.gida-=3;return`3 gıda verdik, ${give(B2)} aldık.`}},
+    mine?{l:`1 ${IT[mine].ad} ver → 4 su`,need:()=>S.inv[mine]>0||'Bu eşya elimizde yok',run:()=>{S.inv[mine]--;S.su+=4;return`${IT[mine].ad} verdik, 4 su aldık.`}}:null,
+    mine&&sw!==mine?{l:`1 ${IT[mine].ad} ver → 1 ${IT[sw].ad}`,need:()=>S.inv[mine]>0||'Bu eşya elimizde yok',run:()=>{S.inv[mine]--;return`${IT[mine].ad} verdik, ${give(sw)} aldık.`}}:null].filter(Boolean);
+  const ch=[pick(ad),...shuffle(tr).slice(0,2),{l:'Teşekkürler, bugün takas yok',run:()=>'Tüccarlar el salladı ve tozun içinde kayboldu.'}];
+  ch.slice(0,3).forEach(c=>{const r=c.run;c.run=x=>{S.traderDay=S.day;return r(x)}});ch[3].run=(r=>x=>{S.traderDay=S.day;return r(x)})(ch[3].run);
+  return{...TRADER,ch};
+}
+function pickEvent(){
+  if(S.day===1)return null;
+  if(!S.moxie&&(S.day===2||rnd()<.35))return{e:EV[0],c:{},res:null};
+  if(S.today==='sinyal'){const e=EV.find(x=>x.id==='signal');if(e.cond()&&rnd()<.85)return{e,c:{},res:null}}
+  if(rnd()<.18)return null;
+  if(TRADER.cond()&&S.last!=='trader'&&rnd()<.3)return{e:makeTrader(),c:{},res:null};
+  const c=EV.filter(e=>e.id!=='moxie'&&e.id!==S.last&&!(e.once&&S.seen.has(e.id))&&e.cond());
+  if(!c.length)return null;
+  let r=rnd()*c.reduce((s,e)=>s+e.w,0),e=c[0];for(const x of c){r-=x.w;if(r<=0){e=x;break}}
+  const ctx={};if(e.target){const t=here().filter(p=>!p.sick);if(!t.length)return null;ctx.p=pick(t)}
+  return{e,c:ctx,res:null};
+}
+function choose(i){
+  const ev=S.ev,ch=ev.e.ch[i];if(ev.res!==null)return;
+  if(ch.need&&ch.need(ev.c)!==true)return;
+  ev.res=ch.run(ev.c);S.last=ev.e.id;
+  if(ev.e.once)S.seen.add(ev.e.id);if(ev.e.id==='leak')S.seen.add('leak');
+  ev.fhtml=learn(ev.e.fact);
+  const fn=ACTS[ev.e.id+':'+i],steps=fn?fn(ev.c):null;
+  const after=()=>{renderScene();if(S.alienEnd)endGame('alien');else openJournal()};
+  if(steps){closeJournal();playScene(steps,'Karar: '+ch.l,ev.c,after)}else{renderJournal();renderScene();if(S.alienEnd)setTimeout(()=>endGame('alien'),2200)}
+}
+
+/* --- keşif --- */
+const DEST=[{id:'jezero',ad:'Jezero Krateri',dur:2,tag:'eski göl yatağı: bol su',risk:1},{id:'gale',ad:'Gale Krateri',dur:2,tag:'eski depo: gıda ve eşya',risk:1},{id:'utopia',ad:'Utopia Planitia',dur:2,tag:'yer altı buzu: çok su',risk:1},{id:'valles',ad:'Valles Marineris',dur:3,tag:'Adamant kristali bulunur, tehlikeli',risk:1.6},{id:'olympus',ad:'Olympus Mons',dur:3,tag:'en zengin ve en tehlikeli yol',risk:2}];
+const KITFX={harita:'kaybolma riskini %3\'e düşürür',rehber:'kaybolma, gecikme ve hastalık riskini yarıya indirir',ilk:'hasta olursa yolda iyileştirir',oksijen:'kaybolursa yedek oksijenle dönme şansı verir',matkap:'yolda +2 su buzu çıkarır',adamant:'uzaylılar yakalarsa kristali verip kurtulma şansı'};
+function risks(isR,dest,kit){
+  const d=DEST.find(x=>x.id===dest),m=d?d.risk:1.2,rb=kit.includes('rehber')?.5:1;
+  return{lost:(kit.includes('harita')?.03:(isR?.08:.1))*m*rb,late:.2*rb*(d&&d.dur===3?1.25:1),sick:isR?0:Math.min(.6,.2*rb*(m>1?1.3:1)),alien:(S.seen.has('aliens')||S.day>=8)&&!S.hostageId?.1:0};
+}
+function comeBack(h,isR){
+  if(!h.late&&rnd()<(h.rk?h.rk.late:.2)){h.late=1;h.away=1;return`${isR?'KAŞİF':h.ad} bu akşam dönmedi... ${isR?'Sinyali zayıf ama hâlâ geliyor.':'Telsizden kesik kesik sesi geliyor: yolda gecikmiş.'} Umarız yarın döner.`}
+  h.late=0;return expedition(h,isR);
+}
+function expedition(h,isR){
+  const pl=PLACES.find(x=>x.id===h.dest)||pick(PLACES),name=isR?'KAŞİF':h.ad,kit=h.kit||[],rk=h.rk||risks(isR,'',[]);
+  const use=k=>{const i=kit.indexOf(k);if(i>=0){kit.splice(i,1);return true}return false};
+  const giveBack=()=>{kit.forEach(k=>S.inv[k]++);h.kit=[]};
+  let ex='';
+  if(rk.alien&&!S.hostageId&&rnd()<rk.alien){
+    if(kit.includes('adamant')&&rnd()<.75){use('adamant');ex+=` Yolda uzaylılar yakaladı ama yanındaki Adamant kristalini verip kurtuldu!`}
+    else{h.kit=[];if(isR){S.robot.hostage=true;S.hostageId='kasif';S.hName='KAŞİF'}else{h.hostage=true;S.hostageId=h.id;S.hName=h.ad}
+      return`${name}, ${pl.ad} yolunda uzaylılara yakalandı! Yanındaki eşyalar da gitti. Uzaylı üssünü bulup ${isR?'onu':'onu'} kurtarmalıyız.`}}
+  let saved=false;
+  if(rnd()<rk.lost){
+    if(!isR&&kit.includes('oksijen')&&rnd()<.6){use('oksijen');saved=true;ex+=' Yolunu kaybetti ama yedek oksijen kartuşu sayesinde sığınağa geri dönebildi.'}
+    else{h.kit=[];if(isR){S.robot.alive=false;return`KAŞİF ${pl.ad} yönünde ilerlerken sinyali kesildi. Ondan bir daha haber alamadık.`}
+      die(h,`${pl.ad} yönüne gitti ve geri dönmedi`);return''}}
+  const f=[];
+  if(!saved){
+    const m=S.today,id=pl.id;
+    let su=(isR?ri(0,2):ri(0,3))+(m==='buz'?ri(2,3):0)+(id==='jezero'?2:id==='utopia'?3:id==='olympus'?1:0)+(kit.includes('matkap')?2:0);
+    let gd=(isR?ri(0,2):ri(0,3))+(m==='bereket'?ri(2,3):0)+(id==='gale'?2:id==='olympus'?2:0);
+    S.su+=su;S.gida+=gd;if(su)f.push(su+' su');if(gd)f.push(gd+' gıda');
+    if(!S.inv.telsiz&&rnd()<(S.capsule?.7:.12)){S.inv.telsiz++;f.push('çalışan bir telsiz');S.capsule=false}
+    if(rnd()<(id==='valles'?.55:id==='olympus'?.35:.12)){S.inv.adamant++;f.push('bir Adamant kristali')}
+    const ni=(m==='hurda'?(rnd()<.5?2:1):(rnd()<.45?1:0))+(id==='gale'||id==='olympus'?1:0);
+    for(let i=0;i<ni;i++){const k=pick(['tamir','ilk','batarya','oksijen','oksijen','tohum','matkap','canta','rehber']);S.inv[k]++;f.push(low(k))}
+  }
+  let t=`${name} ${pl.ad} yönünden döndü. ${f.length?'Getirdikleri: '+f.join(', ')+'.':'Ne yazık ki eli boş döndü.'}`+ex;
+  if(!isR){h.thirst+=h.dur===3?2:1;h.hunger+=h.dur===3?2:1;
+    if(rnd()<rk.sick){if(use('ilk'))t+=` Yolda radyasyona maruz kaldı ama yanındaki ilk yardım çantasıyla iyileşti.`;else{h.sick=1;t+=` ${h.ad} yolda radyasyona maruz kalmış, hasta döndü.`}}}
+  if(kit.length)t+=` Yanına verdiğimiz eşyalar da geri geldi: ${kit.map(low).join(', ')}.`;
+  giveBack();
+  if(S.hostageId&&!S.alienBase&&rnd()<.4){S.alienBase=true;t+=` Dönüşte kayalıkların arasında yeşil ışıklar saçan garip bir yapı gördü: uzaylı üssü! ${hname()} orada olmalı.`}
+  return t+learn(pl.id);
+}
+
+/* --- gün döngüsü --- */
+function morning(L){if(S.today)L.unshift(`<div class="mod"><b>Bugün: ${MODS[S.today].ad}</b>${MODS[S.today].d}</div>`);S.report=L;S.ev=pickEvent();S.task=pickTask();S.ration={};S.exp='';S.dest='';S.kit=[];S.page=0}
+function endDay(){
+  const L=[];S.deaths=[];
+  S.o2=clamp(S.o2-3*here().length+(S.moxie?10:0),0,100);
+  if(S.o2<=0)L.push('Oksijen tükendi! Nefes almak çok zor, herkes güç kaybediyor.');
+  here().forEach(p=>{const r=S.ration[p.id]||{};let w=false,f=false;
+    if(r.su&&S.su>0){S.su--;p.thirst=0;w=true}else p.thirst++;
+    if(r.gida&&S.gida>0){S.gida--;p.hunger=0;f=true}else p.hunger++;
+    if(w&&f)p.streak++;else if(!w&&!f)p.streak=0;
+    /* açlık/susuzluk doğrudan hasta etmez: sağlığı yavaşça düşürür */
+    let d=0;
+    if(p.thirst>=4)d+=18;else if(p.thirst>=2)d+=8;
+    if(p.hunger>=5)d+=14;else if(p.hunger>=3)d+=6;
+    if(S.o2<=0)d+=30;
+    if(p.sick){d+=8;if(rnd()<Math.min(.75,.1+.15*p.streak)){p.sick=0;S.healFx.add(p.id);L.push(`${p.ad} iyileşti! Düzenli beslenme bağışıklığını güçlendirdi.`)}}
+    if(d)p.hp-=d;else{if(p.hp<100)S.healFx.add(p.id);p.hp+=heal(p)}
+    p.hp=clamp(p.hp,0,100);
+    if(p.hp<=0)die(p,S.o2<=0?'oksijensizlikten bayıldı ve uyanamadı':p.sick?'hastalığını atlatamadı':p.thirst>=2?'susuzluğa dayanamadı':'açlığa dayanamadı');
+    else if(p.hp<25&&!p.sick&&rnd()<.25){p.sick=1;L.push(`${p.ad} uzun süre zayıf kaldığı için hastalandı.`)}});
+  const R=S.robot;
+  if(R.has&&R.alive&&!R.away&&!R.hostage){R.bat=clamp(R.bat-6+(S.inv.panel&&!S.storm?(S.today==='gunes'?24:12):0),0,100);if(!R.bat)L.push('KAŞİF\'in pili bitti, kapandı. Batarya paketi takılmalı.')}
+  if(S.planted&&S.day+1>=S.harvest){S.gida+=3;S.harvest+=4;L.push('Seradan 3 patates hasat ettik! (+3 gıda)')}
+  if(S.storm)S.storm--;if(S.blackout)S.blackout--;
+  S.people.forEach(p=>{if(p.alive&&p.away&&!p.hostage){p.away--;if(!p.away){const t=comeBack(p,false);if(t)L.push(t)}}});
+  if(R.has&&R.alive&&R.away){R.away--;if(!R.away){const t=comeBack(R,true);if(t)L.push(t)}}
+  if(S.exp){const isR=S.exp==='kasif',h=isR?R:S.people.find(x=>x.id===S.exp),d=DEST.find(x=>x.id===S.dest),pl=d||pick(PLACES);
+    h.dest=pl.id;h.dur=d?d.dur:2;h.away=h.dur;h.late=0;h.kit=[...S.kit];h.rk=risks(isR,S.dest,h.kit);h.kit.forEach(k=>S.inv[k]--);
+    if(isR)R.bat=clamp(R.bat-30,0,100);
+    const nm=isR?'KAŞİF':h.ad;
+    L.push(`${nm} ${d?pl.ad+' yönüne':'rastgele bir yöne'} yola çıktı${h.kit.length?`, yanında: ${h.kit.map(k=>low(k)).join(', ')}`:''}. ${h.dur} sol sonra dönmesi bekleniyor.`)}
+  S.day++;S.today=S.tomorrow;S.tomorrow=rollMod();
+  const lines=[...S.deaths,...L];
+  if(!H().length)return endGame('lost');
+  if(S.rescueDay&&S.day>=S.rescueDay)return endGame('rescue');
+  if(S.day>30)return endGame('supply');
+  if(S.rescueDay)lines.push(`Kurtarma aracının gelmesine ${S.rescueDay-S.day} sol kaldı!`);
+  if(!lines.length)lines.push(pick(['Sakin bir gece geçti.','Fırtınanın uğultusu bütün gece sürdü.','Kimse iyi uyuyamadı ama hepimiz buradayız.']));
+  morning(lines);renderScene();openJournal();
+}
+
+/* --- sahne --- */
+const SHELF_Y=[35,43,50,57];
+function renderScene(){
+  if(!S)return;
+  $('#o2t i').style.height=S.o2+'%';$('#o2t i').style.background=S.o2<25?'#ef5350':'#4fc3f7';
+  $('#o2l').innerHTML=`O₂ %${S.o2}${S.moxie?'<br>MOXIE açık':''}`;
+  $('#hud').innerHTML=`<span class="day">SOL ${S.day}</span>${S.rescueDay?`<span>Kurtarma: ${S.rescueDay-S.day} sol</span>`:S.inv.telsiz?`<span>Telsiz ${S.contacts}/3</span>`:''}${S.storm?'<span>Toz fırtınası</span>':''}${S.today?`<span>${MODS[S.today].ad}</span>`:''}<button data-vol aria-expanded="false">Ses: ${VOL?'%'+VOL:'kapalı'}</button><button data-cards>Bilgi kartı ${S.facts.size}/${NF}</button>`;
+  const row=(img,n)=>Array.from({length:clamp(n,0,4)},()=>`<img src="${img}" alt="">`).join('');
+  let h='';
+  [[A.water,S.su,0],[A.water,S.su-4,1],[A.food,S.gida,2],[A.food,S.gida-4,3]].forEach(([im,n,i])=>h+=`<div class="shelf" data-tip="${i<2?'water':'food'}" style="bottom:${100-SHELF_Y[i]}%">${row(im,n)}</div>`);
+  if(S.su>8)h+=`<div class="crate" style="left:77%" data-tip="water"><img src="${A.cw}" alt="Su kasası"><b>+${S.su-8}</b></div>`;
+  if(S.gida>8)h+=`<div class="crate" style="left:89%" data-tip="food"><img src="${A.cf}" alt="Gıda kasası"><b>+${S.gida-8}</b></div>`;
+  $('#shelves').innerHTML=h;
+  $('#mapw').classList.toggle('on',S.inv.harita>0);if(!$('#mapw').firstChild)$('#mapw').innerHTML=`<img src="${ICON.mapw}" alt="">`;
+  $('#rack').innerHTML=RACK.map(k=>{const n=S.inv[k]||0;return`<button class="slot2${n?'':' no'}" data-tip="tool:${k}" aria-label="${IT[k].ad}${n?' '+n+' adet':' yok'}"><img src="${ICON[k]}" alt="">${n>1?`<b>×${n}</b>`:''}</button>`}).join('');
+  const pos=[15,29,43];
+  let c=S.people.map((p,i)=>{if(!p.alive||p.away||p.hostage)return'';const[t,cl]=status(p);return`<div class="spr${p.sick?' sick':''}" data-id="${p.id}" data-tip="p:${p.id}" style="left:${pos[i]}%"><div class="tag">${p.ad} · %${p.hp}<em class="${cl}">${t}</em></div><img src="${CREWIMG[p.id]}" alt="${p.ad}"></div>`}).join('');
+  const R=S.robot;if(R.has&&R.alive&&!R.away&&!R.hostage)c+=`<div class="spr rb${R.bat?'':' off'}" data-id="kasif" data-tip="robot" style="left:58%"><div class="tag">KAŞİF<em class="${R.bat>40?'g':R.bat?'y':'r'}">pil %${R.bat}</em></div><img src="${A.robot}" alt="KAŞİF"></div>`;
+  $('#crew').innerHTML=c;
+}
+
+/* --- alet panosu, ipuçları --- */
+const RACK=['tamir','ilk','telsiz','batarya','oksijen','tohum','matkap','panel','adamant','canta','rehber'];
+const DESC={canta:'Keşfe çıkan kişi yanına 1 yerine 3 eşya alabilir.',rehber:'Keşfe yanında götürülürse kaybolma, geç dönme ve hasta dönme olasılığını yarıya indirir.',adamant:'Nadir, mor parlayan bir kristal. Uzaylılar ona bayılır; gezgin tüccarlar karşılığında eşya ve erzak verir. Kazıda bulunur. (Oyun için uydurulmuş bir maden.)',tamir:'MOXIE arızasını, oksijen sızıntısını ve göktaşı hasarını onarır. Tek kullanımlık.',ilk:'Hasta bir ekip üyesini anında iyileştirir. Günlükteki erzak sayfasından kullanılır.',telsiz:'Dünya ile bağlantı kurar. 3 bağlantı kurulursa kurtarma aracı yola çıkar.',batarya:"KAŞİF'i +60 şarj eder ya da soğuk bir gecede ısıtıcıyı çalıştırır.",oksijen:'Sığınağa +30 oksijen verir. Günlükteki erzak sayfasından takılır.',tohum:'Seraya ekilir: 5 sol sonra, sonra da her 4 solda bir 3 gıda verir.',matkap:'Yüzeyin altındaki su buzunu çıkarır; buz olaylarında su kazandırır.',harita:"Duvarda asılı durur. Keşif yerini seçmeni sağlar; keşfe yanında götürülürse kaybolma riskini %3'e düşürür.",panel:"KAŞİF'i her sol +12 şarj eder. Toz fırtınasında çalışmaz."};
+const ROLE={kaan:'Ekibin lideri. Kararları o verir.',elif:'Doktor: tohum ekmeyi ve tedaviyi bilir.',deniz:"Mühendis: MOXIE'yi kitsiz de onarmayı deneyebilir."};
+function tipText(k){
+  if(!S)return'';
+  if(k.startsWith('tool:')){const t=k.slice(5),n=S.inv[t]||0;return`<b>${IT[t].ad}${n>1?' ×'+n:''}</b><br>${DESC[t]}${KITFX[t]&&t!=='harita'&&t!=='rehber'?'<br>Keşifte: '+KITFX[t]+'.':''}${n?'':'<br><i>Elimizde yok. Keşiflerde ya da depo kilidi görevinde bulunabilir.</i>'}`}
+  if(k.startsWith('p:')){const p=S.people.find(x=>x.id===k.slice(2));if(!p)return'';const[t]=status(p);return`<b>${p.ad} · ${p.rol}</b><br>Sağlık %${p.hp} · ${t}<br>Beslenme serisi: ${p.streak} sol (iyileşme +${heal(p)}/sol)<br>${ROLE[p.id]}${p.sick?'<br>Hasta: ilk yardım ya da düzenli beslenme iyileştirir.':''}`}
+  return{o2:`<b>Oksijen %${S.o2}</b><br>Her ekip üyesi solda 3 birim tüketir. ${S.moxie?'MOXIE çalışıyor: her sol +10 üretir.':'MOXIE arızalı! Onarılırsa her sol +10 üretir.'}`,
+   water:`<b>Su: ${S.su}</b><br>Raflara 8 şişe sığar, fazlası kasaya gider. 2 sol susuz kalan sağlık kaybetmeye başlar.`,
+   food:`<b>Gıda: ${S.gida}</b><br>Raflara 8 paket sığar, fazlası kasaya gider. 3 sol aç kalan sağlık kaybetmeye başlar.`,
+   robot:`<b>KAŞİF · robot</b><br>Pil %${S.robot.bat}. Keşfe çıkar (pil −30), onarım yapar, anten hizalar. ${S.inv.panel?'Güneş paneli onu her sol şarj ediyor.':'Güneş paneli yok: pili yalnızca batarya paketiyle dolar.'}`,
+   journal:'<b>Günlük</b><br>Her solun raporu, olaylar, görevler, erzak paylaşımı ve keşif kararları burada.'}[k]||'';
+}
+let TIPT=0;
+function showTip(el){const t=tipText(el.dataset.tip),tip=$('#tip');if(!t){tip.style.display='none';return}
+  tip.innerHTML=t;tip.style.display='block';const st=$('#stage'),s=st.getBoundingClientRect(),r=el.getBoundingClientRect(),ox=s.left+st.clientLeft,oy=s.top+st.clientTop;
+  let x=r.left-ox+r.width/2-tip.offsetWidth/2;x=clamp(x,4,st.clientWidth-tip.offsetWidth-4);
+  let y=r.top-oy-tip.offsetHeight-8;if(y<4)y=Math.min(r.bottom-oy+8,st.clientHeight-tip.offsetHeight-4);
+  tip.style.left=x+'px';tip.style.top=y+'px'}
+const hideTip=()=>{$('#tip').style.display='none'};
+/* --- karakter canlandırmaları --- */
+const W=[77,82,87];
+const ACTS={
+ 'moxie:0':()=>[{who:'eng',x:13,ladder:1,say:['eng',"Kiti verin, MOXIE'ye çıkıyorum!"]},{who:'eng',y:46,fx:'climb',dur:1300},{who:'eng',fx:'spark',dur:1600,say:['eng','Kablolar yerine oturdu!']}],
+ 'moxie:1':()=>[{who:'robot',x:13,ladder:1,say:['robot','Bip! Tırmanma modu.']},{who:'robot',y:46,fx:'climb',dur:1300},{who:'robot',fx:'spark',dur:1600,say:['robot','Onarım modu açık.']}],
+ 'moxie:2':()=>[{who:'eng',x:13,ladder:1,say:['eng','Yedek kablolarla deneyeceğim...']},{who:'eng',y:46,fx:'climb',dur:1300},{who:'eng',fx:'spark',dur:1600}],
+ 'storm:0':()=>[{who:'robot',x:-25,fx:'out',say:['robot','Panelleri temizlemeye çıkıyorum!']}],
+ 'storm:1':()=>[{who:'all',x:[28,38,48],say:['cmd','Kapakları kapatın!'],shake:1}],
+ 'devil:0':()=>[{who:'all',x:[26,38,50],fx:'look',say:['cmd','Bakın, toz hortumu!']}],
+ 'rad:0':()=>[{who:'all',x:W,y:21,say:['doc','Çabuk, su kasalarının arkasına!']},{who:'all',fx:'duck',dur:1900,say:['cmd','Su radyasyonu tutar, eğilin!']}],
+ 'rad:1':()=>[{who:'cmd',say:['cmd','Endişelenmeyin, işimize devam.']}],
+ 'leak:0':()=>[{who:'eng',x:3,say:['eng','Sızıntıyı buldum, onarıyorum!']},{who:'eng',fx:'spark',dur:1500}],
+ 'leak:1':()=>[{who:'eng',x:3,say:['eng','Bant, bant, daha çok bant!']},{who:'eng',fx:'spark',dur:1300}],
+ 'leak:2':()=>[{who:'all',x:[30,40,50],say:['cmd','O bölmeyi mühürleyin!'],shake:1}],
+ 'ice:0':()=>[{who:'eng',x:-25,fx:'out',say:['eng','Matkabı alıp buz çıkarmaya gidiyorum!']}],
+ 'ice:1':()=>[{who:'eng',x:-25,fx:'out',say:['eng','Arıtmaya vakit yok!']}],
+ 'farm:0':()=>[{who:'doc',x:64,say:['doc','Tohumları buraya ekelim.']},{who:'doc',fx:'duck',dur:1400}],
+ 'signal:0':()=>[{who:'robot',x:36,say:['robot','Anten hizalanıyor... bip!']},{who:'robot',fx:'spark',dur:1300}],
+ 'signal:1':()=>[{who:'cmd',x:36,say:['cmd','Görev Merkezi, burası Kızıl Üs!']}],
+ 'meteor:0':()=>[{who:'eng',x:44,say:['eng','Çatlağı kapatıyorum!'],shake:1},{who:'eng',fx:'spark',dur:1400}],
+ 'meteor:1':()=>[{who:'robot',x:-25,fx:'out',say:['robot','Dış kabuğa çıkıyorum!'],shake:1}],
+ 'meteor:2':()=>[{who:'all',x:[30,40,50],fx:'duck',say:['cmd','Herkes yere!'],shake:1}],
+ 'sick:0':()=>[{who:'doc',x:'tgt',say:['doc','Kolunu uzat, ilacını veriyorum.']},{who:'tgt',fx:'heal',dur:1800,say:['tgt','Oh, çok daha iyiyim!']}],
+ 'sick:1':c=>[{who:'tgt',fx:'hop',dur:1900,say:['tgt','Bir, iki! Bir, iki!']},...(c.p&&!c.p.sick?[{who:'tgt',fx:'heal',dur:1700,say:['tgt','Kendimi iyi hissediyorum!']}]:[])],
+ 'cold:0':()=>[{who:'eng',x:3,say:['eng','Bataryayı ısıtıcıya bağlıyorum.']},{who:'eng',fx:'spark',dur:1300}],
+ 'cold:1':()=>[{who:'robot',x:40,say:['robot','Isı modu açık. Sokulun!']},{who:'all',x:[22,30,52],fx:'duck',dur:1500}],
+ 'cold:2':()=>[{who:'all',x:[32,38,44],say:['cmd','Birbirimize sokulalım, brrr!']},{who:'all',fx:'duck',dur:1600}],
+ 'phobos:0':()=>[{who:'all',x:[26,38,50],fx:'look',say:['cmd','Phobos! Ne kadar hızlı geçiyor!']}],
+ 'sunset:0':()=>[{who:'all',x:[26,38,50],fx:'look',say:['doc','Gün batımı... mavi!']}],
+ 'aliens:0':()=>[{who:'cmd',x:84,say:['cmd','Alın, bunlar sizin olsun.']}],
+ 'aliens:1':()=>[{who:'cmd',x:84,say:['cmd','Bakın, parlak bir kristal!']}],
+ 'aliens:2':()=>[{who:'cmd',say:['cmd','Hayır! Erzakımızı vermeyeceğiz!'],shake:1},{who:'hostage',x:110,fx:'out',say:['hostage','Bırakın beni! İmdaaat!']}],
+ 'trade:0':()=>[{who:'cmd',x:-25,fx:'out',say:['cmd','Erzakı üsse götürüyorum.']}],
+ 'trade:1':()=>[{who:'cmd',x:-25,fx:'out',say:['cmd','Eşyaları takas etmeye gidiyorum.']}],
+ 'trader:0':()=>[{who:'cmd',x:84,say:['cmd','Anlaştık! El sıkışalım.']}],
+ 'trader:1':()=>[{who:'cmd',x:84,say:['cmd','Takas tamam!']}],
+ 'trader:2':()=>[{who:'cmd',x:84,say:['cmd','İyi alışverişler!']}],
+ 'trade:3':()=>[{who:'cmd',x:-25,fx:'out',say:['cmd','Kristal karşılığında arkadaşımı alacağım!']}],
+ 'trade:2':()=>[{who:'robot',x:-25,fx:'out',say:['robot','Gizli mod: açık.']}],
+ 'friends:0':()=>[{who:'all',x:110,fx:'out',say:['cmd','Eve gidiyoruz!']},{who:'robot',x:110,fx:'out',dur:1200}],
+ 'friends:1':()=>[{who:'cmd',x:80,say:['cmd','Teşekkürler dostlar!']}]
+};
+const sprEl=id=>document.querySelector(`#crew [data-id="${id}"]`);
+const humansDom=()=>[...document.querySelectorAll('#crew .spr:not(.rb)')].map(e=>e.dataset.id);
+function who(w,c){
+  if(Array.isArray(w))return w.filter(sprEl);
+  const h=humansDom(),one=id=>sprEl(id)?[id]:h.slice(0,1);
+  return{all:h,cmd:h.slice(0,1),eng:one('deniz'),doc:one('elif'),robot:sprEl('kasif')?['kasif']:[],tgt:c.p&&sprEl(c.p.id)?[c.p.id]:[],hostage:S.hostageId&&sprEl(S.hostageId)?[S.hostageId]:[]}[w]||[];
+}
+function healFx(ids){ids.forEach(id=>{const el=sprEl(id);if(!el)return;const h=document.createElement('div');h.className='heal';
+  h.innerHTML=Array.from({length:10},(_,i)=>`<i style="left:${Math.random()*80}%;bottom:${15+Math.random()*55}%;animation-delay:${(i*.13).toFixed(2)}s">+</i>`).join('');el.appendChild(h);setTimeout(()=>h.remove(),2900)})}
+function playScene(steps,cap,c,cb){
+  const sh=$('#shelter');hideTip();sh.classList.add('cut');$('#capt').textContent=cap;$('#cap').style.display='flex';
+  let i=0,T=0,done=false;
+  const fin=()=>{if(done)return;done=true;clearTimeout(T);sh.classList.remove('cut','shk');clearInterval(TYPE);$('#ladder')?.remove();$('#cap').style.display='none';$('#capx').onclick=null;cb()};
+  $('#capx').onclick=fin;
+  const next=()=>{
+    if(done)return;if(i>=steps.length){T=setTimeout(fin,700);return}
+    const st=steps[i++],ids=who(st.who,c);if(!ids.length&&!st.shake){next();return}
+    document.querySelectorAll('#crew .bub,#crew .spk').forEach(e=>e.remove());
+    if(st.shake){sh.classList.remove('shk');void sh.offsetWidth;sh.classList.add('shk')}
+    ids.forEach((id,j)=>{const el=sprEl(id);if(!el)return;
+      if(st.x!=null){let x=st.x==='tgt'?(c.p&&sprEl(c.p.id)?parseFloat(sprEl(c.p.id).style.left)+11:40):Array.isArray(st.x)?st.x[j%st.x.length]:st.x+j*7;el.style.left=x+'%';el.classList.add('walk')}
+      if(st.y!=null)el.style.bottom=st.y+'%';
+      if(st.fx==='spark')el.insertAdjacentHTML('beforeend','<div class="spk"></div>');else if(st.fx==='heal')healFx([id]);else if(st.fx)el.classList.add(st.fx)});
+    if(st.ladder&&!$('#ladder'))$('#crew').insertAdjacentHTML('afterbegin','<div id="ladder"></div>');
+    let vd=0;if(st.say){const sid=who(st.say[0],c)[0];const el=sid&&sprEl(sid);if(el){const b=document.createElement('div');b.className='bub';el.appendChild(b);vd=talk(sid,st.say[1],b)}}
+    T=setTimeout(()=>{ids.forEach(id=>sprEl(id)?.classList.remove('walk'));next()},Math.max(st.dur||1450,vd?vd*1000+250:0));
+  };
+  next();
+}
+
+/* --- konuşma efekti: harf harf yazı + bip (Undertale tarzı) --- */
+let AC=null,MASTER=null,TYPE=0,VOL=70;
+try{const v=localStorage.getItem('kizil60_vol');if(v!==null)VOL=Math.max(0,Math.min(100,+v||0))}catch(_){}
+const gainOf=()=>Math.pow(VOL/100,1.5)*1.6;
+const VOX={dig:{f:95,w:'triangle'},wipe0:{f:880,w:'triangle'},wipe1:{f:990,w:'triangle'},wipe2:{f:1100,w:'triangle'},wipe3:{f:940,w:'triangle'},shine0:{f:1320,w:'square'},shine1:{f:1568,w:'square'},shine2:{f:1976,w:'square'},kaan:{f:210,w:'square'},elif:{f:330,w:'square'},deniz:{f:165,w:'square'},kasif:{f:560,w:'sawtooth'}};
+function audioOn(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=gainOf();const cp=AC.createDynamicsCompressor();MASTER.connect(cp);cp.connect(AC.destination)}catch(_){AC=null;return}}
+  if(AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(_){}}
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,audioOn,{capture:true,passive:true}));
+function tone(f,w,dur,peak){
+  if(!VOL||!AC||AC.state!=='running')return;
+  try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.01);g.gain.setValueAtTime(peak,t+Math.max(.02,dur-.06));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+dur+.02)}catch(_){}
+}
+function blip(id){
+  if(!VOL||!AC||AC.state!=='running')return;const v=VOX[id]||{f:250,w:'square'};
+  try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=v.w;o.frequency.value=v.f*(0.94+Math.random()*.12);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+.005);g.gain.exponentialRampToValueAtTime(0.0001,t+.06);
+    o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+.07)}catch(_){}
+}
+function talk(id,text,b){
+  clearInterval(TYPE);const ch=[...text];let i=0;
+  const draw=()=>{b.innerHTML='';const a=document.createElement('span'),h=document.createElement('span');a.textContent=ch.slice(0,i).join('');h.textContent=ch.slice(i).join('');h.style.visibility='hidden';b.append(a,h)};
+  draw();
+  TYPE=setInterval(()=>{if(!b.isConnected){clearInterval(TYPE);return}i++;draw();const c=ch[i-1];if(c&&/[\p{L}\p{N}]/u.test(c)&&i%2)blip(id);if(i>=ch.length)clearInterval(TYPE)},38);
+  return ch.length*.038+.5;
+}
+
+/* --- günlük --- */
+function pages(){return['rapor',S.ev?'olay':null,S.task?'gorev':null,'erzak','kesif'].filter(Boolean)}
+function openJournal(){$('#journal').classList.add('on');$('#jbtn').classList.remove('new');renderJournal()}
+function closeJournal(){$('#journal').classList.remove('on')}
+function renderJournal(){
+  const P=pages(),pg=P[S.page];let b='';
+  $('#jt').textContent=`Günlük · Sol ${S.day}`;
+  if(pg==='rapor'){
+    b=S.report.map(l=>l.startsWith('<div')?l:`<p>${l}</p>`).join('');
+    b+='<h3>Ekip</h3>'+S.people.filter(p=>!p.left).map(p=>{const[t,c]=p.alive?status(p):['kayıp','r'];return`<p>${p.ad} (${p.rol}): <b>${t}</b>${p.alive?` · sağlık %${p.hp}`:''}</p>`}).join('');
+    if(S.robot.has)b+=`<p>KAŞİF (robot): <b>${!S.robot.alive?'kayıp':S.robot.hostage?'uzaylıların elinde':S.robot.away?'keşifte':'pil %'+S.robot.bat}</b></p>`;
+  }else if(pg==='olay'){
+    const ev=S.ev;b=`<p>${ev.e.text(ev.c)}</p>`;
+    if(ev.res===null){b+='<div class="choices">'+ev.e.ch.map((c,i)=>{const n=c.need?c.need(ev.c):true;return`<button class="ch" data-c="${i}"${n!==true?' disabled':''}>${c.l}${n!==true?`<small>${n}</small>`:''}</button>`}).join('')+'</div>'}
+    else b+=`<div class="res">${ev.res}</div>${ev.fhtml}`;
+  }else if(pg==='gorev'){
+    const T=TASKS[S.task.type];b=`<h3>Görev: ${T.ad}</h3><p>${T.d}</p>`;
+    b+=S.task.done?`<div class="res">${S.task.res}</div>`:'<div class="choices"><button class="ch" data-g="go">Göreve başla</button><button class="ch" data-g="skip">Atla<small>Ödülü kaçırırsın</small></button></div>';
+  }else if(pg==='erzak'){
+    const us=k=>Object.values(S.ration).filter(r=>r[k]).length,ls=S.su-us('su'),lg=S.gida-us('gida');
+    b=`<div class="stock"><span><img src="${A.water}" alt="">Su: ${ls}/${S.su}</span><span><img src="${A.food}" alt="">Gıda: ${lg}/${S.gida}</span><span>Oksijen: %${S.o2}</span></div><p style="font-size:.85em">Su ve gıda vermek istediklerine dokun. Açlık ve susuzluk sağlığı yavaş yavaş düşürür. Arka arkaya hem su hem gıda alan kişinin beslenme serisi büyür: daha hızlı iyileşir, hastalığı daha kolay geçer.</p>`;
+    b+=S.people.filter(p=>p.alive).map(p=>{const[t,c]=status(p),r=S.ration[p.id]||{};
+      if(p.hostage)return`<div class="who"><img src="${CREWIMG[p.id]}" alt=""><div>${p.ad}<div class="st" style="color:#b71c1c">uzaylıların elinde${S.alienBase?' · üs bulundu, takas mümkün':' · üssü keşifte bulunmalı'}</div></div><div></div></div>`;
+      if(p.away)return`<div class="who"><img src="${CREWIMG[p.id]}" alt=""><div>${p.ad}<div class="st">keşifte, ${p.away} sol sonra dönecek</div></div><div></div></div>`;
+      return`<div class="who"><img src="${CREWIMG[p.id]}" alt=""><div>${p.ad}<div class="st" style="color:${c==='r'?'#b71c1c':c==='y'?'#e65100':'#2e7d32'}">${t}</div><div class="st">sağlık <span class="bar"><i style="width:${p.hp}%;background:${p.hp<35?'#c62828':p.hp<65?'#ef6c00':'#2e7d32'}"></i></span> %${p.hp}</div><div class="st">beslenme serisi: ${p.streak} sol · iyileşme +${heal(p)}/sol${p.sick?` · iyileşme şansı %${cure(p)}`:''}</div>${p.sick&&S.inv.ilk?`<button class="mini" data-u="ilk" data-p="${p.id}">İlk yardım uygula</button>`:''}</div><div class="tg"><button class="tog${r.su?' on':''}" data-r="su" data-p="${p.id}" aria-pressed="${!!r.su}" aria-label="${p.ad} su"${!r.su&&ls<1?' disabled':''}><img src="${A.water}" alt=""></button><button class="tog${r.gida?' on':''}" data-r="gida" data-p="${p.id}" aria-pressed="${!!r.gida}" aria-label="${p.ad} gıda"${!r.gida&&lg<1?' disabled':''}><img src="${A.food}" alt=""></button></div></div>`}).join('');
+    const R=S.robot;
+    if(R.has&&R.alive)b+=`<div class="who"><img src="${A.robot}" alt=""><div>KAŞİF<div class="st">${R.hostage?'uzaylıların elinde':R.away?'keşifte':`pil <span class="bar"><i style="width:${R.bat}%"></i></span> %${R.bat}`}</div></div><div>${!R.away&&S.inv.batarya?'<button class="mini" data-u="batarya">Batarya tak (+60)</button>':''}</div></div>`;
+    if(S.inv.oksijen)b+=`<p style="margin-top:1.5cqw"><button class="mini" data-u="oksijen">Oksijen kartuşu tak (+30) · ${S.inv.oksijen} adet</button></p>`;
+  }else{
+    const el=S.people.filter(p=>p.alive&&!p.away&&!p.hostage&&!p.sick&&p.hp>=40);
+    const rOk=robotOK()&&S.robot.bat>=30;
+    b=`<p>Birini keşfe gönderebilirsin. Su, gıda ve malzeme bulabilir; ama dışarısı tehlikeli.${S.capsule?' Eski iniş aracı aranacak!':''}</p><div class="mod"><b>Yarının tahmini: ${S.tomorrow?MODS[S.tomorrow].ad:'olağan bir sol'}</b>${S.tomorrow?MODS[S.tomorrow].d+' Bugün 2 sollük bir yere giden, yarın akşam dönerken bundan yararlanır.':'Özel bir durum beklenmiyor.'}</div>`;
+    b+='<h3>Kim gidecek?</h3>';
+    b+=`<label class="opt"><input type="radio" name="ex" value=""${!S.exp?' checked':''}>Kimse gitmesin</label>`;
+    b+=el.map(p=>`<label class="opt"><input type="radio" name="ex" value="${p.id}"${S.exp===p.id?' checked':''}><img src="${CREWIMG[p.id]}" alt="">${p.ad} gitsin</label>`).join('');
+    if(rOk)b+=`<label class="opt"><input type="radio" name="ex" value="kasif"${S.exp==='kasif'?' checked':''}><img src="${A.robot}" alt="">KAŞİF gitsin (pil −30, hastalanmaz ama az taşır)</label>`;
+    if(!el.length&&!rOk)b+='<p class="note">Şu an keşfe çıkabilecek durumda kimse yok (hasta olanlar ya da sağlığı %40\'ın altında olanlar gidemez).</p>';
+    if(S.exp){
+      b+='<h3>Nereye?</h3>';
+      if(S.inv.harita>0){b+=`<label class="opt"><input type="radio" name="dest" value=""${!S.dest?' checked':''}>Rastgele bir yön (2 sol)</label>`+DEST.map(d=>`<label class="opt"><input type="radio" name="dest" value="${d.id}"${S.dest===d.id?' checked':''}><span><b>${d.ad}</b> · ${d.dur} sol<br><span class="note">${d.tag}</span></span></label>`).join('')}
+      else b+='<p class="note">Duvarda Mars haritası yok, bu yüzden yer seçemezsin: ekip rastgele bir yöne gidecek.</p>';
+      const cap=S.inv.canta>0?3:1,av=Object.keys(KITFX).filter(k=>S.inv[k]>0);
+      S.kit=S.kit.filter(k=>S.inv[k]>0).slice(0,cap);
+      b+=`<h3>Yanına ne alsın? (${S.kit.length}/${cap})</h3><p class="note">${S.inv.canta?'Sırt çantası sayesinde 3 eşya taşıyabilir.':'Şu an yalnızca 1 eşya taşıyabilir. Sırt çantası bulursan 3 eşya taşır.'} Eşyalar keşif bitince geri gelir (kullanılanlar hariç).</p>`;
+      b+=av.length?av.map(k=>{const on=S.kit.includes(k);return`<label class="opt"><input type="checkbox" name="kit" value="${k}"${on?' checked':''}${!on&&S.kit.length>=cap?' disabled':''}><img src="${ICON[k]}" alt="" style="height:5cqw">${IT[k].ad}<span class="note"> · ${KITFX[k]}</span></label>`}).join(''):'<p class="note">Yanına verebileceğin bir eşya yok (harita, rehber, ilk yardım, oksijen, matkap ya da Adamant).</p>';
+      const r=risks(S.exp==='kasif',S.dest,S.kit),pc=x=>Math.round(x*100);
+      b+=`<div class="risk"><span>Kaybolma: <b>%${pc(r.lost)}</b></span><span>Geç dönme: <b>%${pc(r.late)}</b></span>${S.exp==='kasif'?'':`<span>Hasta dönme: <b>%${pc(r.sick)}</b></span>`}${r.alien?`<span>Uzaylılara yakalanma: <b>%${pc(r.alien)}</b></span>`:''}</div>`;
+    }
+  }
+  $('#jb').innerHTML=b;$('#jb').scrollTop=0;
+  $('#jn').textContent=`${S.page+1} / ${P.length}`;
+  $('#jp').disabled=S.page===0;
+  const last=S.page===P.length-1;
+  $('#jnx').textContent=last?'Günü bitir':'İleri';
+  $('#jnx').disabled=(pg==='olay'&&S.ev.res===null)||(pg==='gorev'&&!S.task.done);
+}
+
+/* --- özel günler --- */
+function rollMod(){return rnd()<.45?pick(Object.keys(MODS)):''}
+/* --- mini görevler --- */
+const TASKS={
+ cam:{ad:'Pencereyi temizle',d:'Toz pencereyi kapladı, içeri ışık girmiyor. Parmağınla ya da fareyle camın üzerinde sürükleyerek tozu sil! 12 saniyen var. Cam ne kadar temizse herkesin sağlığı o kadar artar.'},
+ fis:{ad:'Çatlakları köpükle',d:'Duvarlarda küçük çatlaklar açılıyor ve hava sızıyor. Çatlaklar büyümeden üzerlerine dokunarak sızdırmazlık köpüğü sık! Her kapatılan çatlak oksijen kazandırır, kaçanlar oksijen kaybettirir.'},
+ kablo:{ad:'Kabloları bağla',d:'Güç panelindeki kablolar fırtınada koptu. Soldan bir kablo seç, sonra sağdaki aynı renkli uca dokun. 10 saniyede 4 kabloyu bağla: KAŞİF şarj olur (robot yoksa güç MOXIE\'ye gider ve oksijen artar).'},
+ kilit:{ad:'Depo kilidini aç',d:'Yedek depo kapağının şifre kilidi sıfırlandı. Yanan ışıkların sırasını izle ve aynı sırayla dokun. Her tur sıra uzar; ne kadar çok tur geçersen depodan o kadar çok malzeme çıkar.'},
+ ikmal:{ad:"Mars'ı kaz",d:'Fırtına, eski görevlerin erzak depolarını toprağın altına gömdü. Önünde 4×4, yani 16 kare var ve 3 kazman var. Kazacağın 3 kareyi seç: altından gıda, su, su buzu ya da bir eşya çıkabilir… ya da sadece kırmızı toz! Kareler her seferinde yeniden karışır.'},
+ anten:{ad:'Anteni hizala',d:'Sinyal göstergesi sağa sola kayıyor. Gösterge yeşil bölgedeyken "Kilitle" düğmesine (ya da boşluk tuşuna) bas. 3 denemede 2 isabet Dünya ile bir bağlantı kazandırır.'}};
+function pickTask(){
+  if(S.day<2)return null;
+  const canGo=S.people.some(p=>p.alive&&!p.away&&!p.hostage&&!p.sick&&p.hp>=40)||(robotOK()&&S.robot.bat>=30);
+  if((!canGo||S.su+S.gida<4)&&S.lastTask!=='ikmal'&&rnd()<.6)return{type:'ikmal',done:false,res:''};
+  if(rnd()>.5)return null;
+  const t=['cam','fis','kablo','kilit','ikmal'];if(S.inv.telsiz&&S.contacts<3&&!S.blackout)t.push('anten');
+  const c=t.filter(x=>x!==S.lastTask);return{type:pick(c.length?c:t),done:false,res:''};
+}
+let TMR=0,ARAF=0,KEYOFF=null;
+function timer(sec,cb){const t0=performance.now();clearInterval(TMR);TMR=setInterval(()=>{const l=Math.max(0,sec-(performance.now()-t0)/1000),el=$('#mgt');if(el)el.textContent=Math.ceil(l);if(l<=0){clearInterval(TMR);cb()}},100)}
+function startTask(type){
+  closeJournal();S.lastTask=type;$('#mg').classList.add('on');
+  ({cam:gameCam,fis:gameFis,anten:gameAnt,kablo:gameKablo,kilit:gameKilit,ikmal:gameIkmal})[type]();
+}
+function finishTask(text){
+  clearInterval(TMR);cancelAnimationFrame(ARAF);
+  const mg=$('#mg');mg.classList.remove('on');mg.innerHTML='';mg.style.touchAction='';$('#crew').style.visibility='';if(KEYOFF){KEYOFF();KEYOFF=null}
+  S.task.done=true;S.task.res=text;renderScene();openJournal();
+}
+function gameCam(){
+  $('#mg').innerHTML='<canvas id="dust" width="240" height="100" aria-label="Tozlu pencere"></canvas><div id="mgbox"><div><b>Pencereyi temizle</b><br><span id="mgs">Sürükleyerek sil · %0</span></div><div id="mgt">12</div></div>';
+  const cv=$('#dust'),x=cv.getContext('2d');
+  x.save();x.beginPath();x.ellipse(120,50,119,49,0,0,7);x.clip();
+  for(let i=0;i<240;i+=4)for(let j=0;j<100;j+=4){x.fillStyle=pick(['#8d5a3b','#a0663f','#7a4a30','#b07a4f','#94603d']);x.fillRect(i,j,4,4)}
+  x.restore();
+  const count=()=>{const d=x.getImageData(0,0,240,100).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>0)n++;return n};
+  const total=count();let down=false,last=0,ended=false,lastFx=0,lastSq=0,pitch=0;
+  $('#mg').insertAdjacentHTML('beforeend','<div id="cloth"></div>');const cl=$('#cloth');
+  const stagePos=e=>{const st=$('#stage'),r=st.getBoundingClientRect();return[e.clientX-r.left-st.clientLeft,e.clientY-r.top-st.clientTop]};
+  const end=()=>{if(ended)return;ended=true;cl.style.display='none';const p=Math.round((1-count()/total)*100);
+    if(p>=50){$('#mg').insertAdjacentHTML('beforeend','<div id="shine"></div>');[0,90,180].forEach((ms,k)=>setTimeout(()=>blip('shine'+k),ms))}
+    setTimeout(()=>{let g=p>=90?12:p>=50?6:0;if(S.today==='gunes')g*=2;
+    here().forEach(q=>{if(g)S.healFx.add(q.id);q.hp=clamp(q.hp+g,0,100)});
+    finishTask(`Pencere %${p} temizlendi. `+(g?`Güneş ışığı içeri doldu, herkes kendini daha iyi hissediyor (sağlık +${g}).`:'Toz hâlâ ışığı kesiyor. Bir dahaki sefere daha hızlı!'))},p>=50?900:0)};
+  const er=e=>{if(ended)return;const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*240,py=(e.clientY-r.top)/r.height*100;
+    x.globalCompositeOperation='destination-out';x.beginPath();x.arc(px,py,13,0,7);x.fill();x.globalCompositeOperation='source-over';
+    const now=performance.now(),[sx,sy]=stagePos(e);cl.style.left=sx+'px';cl.style.top=sy+'px';cl.style.display='block';
+    if(now-lastFx>55){lastFx=now;const d=document.createElement('i');d.className='wsp';d.style.left=(sx+(Math.random()*30-15))+'px';d.style.top=(sy+(Math.random()*30-15))+'px';$('#mg').appendChild(d);setTimeout(()=>d.remove(),500)}
+    if(now-lastSq>110){lastSq=now;pitch=(pitch+1)%4;blip('wipe'+pitch)}if(now-last>120){last=now;const p=1-count()/total;$('#mgs').textContent=`Sürükleyerek sil · %${Math.round(p*100)}`;if(p>=.93)end()}};
+  cv.addEventListener('pointerdown',e=>{down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}er(e)});
+  cv.addEventListener('pointermove',e=>{if(down)er(e)});
+  cv.addEventListener('pointerup',()=>{down=false;cl.style.display='none'});
+  timer(12,end);
+}
+function gameFis(){
+  $('#mg').innerHTML='<div class="shade"></div><div id="cracks"></div><div id="mgbox"><div><b>Çatlakları köpükle</b><br><span id="mgs">Kapatılan 0 · Kaçan 0</span></div><div id="mgt">11</div></div>';
+  const box=$('#cracks'),N=10;let ok=0,miss=0,n=0,ended=false,sp=0;
+  const end=()=>{if(ended)return;ended=true;clearInterval(sp);const g=ok*2-miss;S.o2=clamp(S.o2+g,0,100);
+    finishTask(`${ok} çatlak köpükle kapatıldı, ${miss} tanesinden hava kaçtı. Oksijen ${g>=0?'+':''}${g}.`)};
+  const upd=()=>{if(ended)return;$('#mgs').textContent=`Kapatılan ${ok} · Kaçan ${miss}`;if(ok+miss>=N)setTimeout(end,500)};
+  sp=setInterval(()=>{if(ended||n>=N){clearInterval(sp);return}n++;
+    const b=document.createElement('button');b.className='crack';b.setAttribute('aria-label','Çatlak');
+    b.style.left=ri(8,92)+'%';b.style.top=ri(14,70)+'%';b.innerHTML='<i></i><span>fısss</span>';box.appendChild(b);
+    const to=setTimeout(()=>{if(b.dataset.s||ended)return;b.dataset.s=1;b.className='crack miss';b.querySelector('span').textContent='';miss++;upd()},2300);
+    b.addEventListener('pointerdown',()=>{if(b.dataset.s||ended)return;b.dataset.s=1;clearTimeout(to);b.className='crack ok';b.querySelector('span').textContent='fıs!';ok++;upd()});
+  },800);
+  timer(11,end);
+}
+function gameAnt(){
+  $('#mg').innerHTML='<div class="shade"></div><div class="ant"><b>Anteni hizala</b><p id="mgs">Yeşil bölgedeyken kilitle!</p><div class="track"><div class="zone" id="zn"></div><div class="needle" id="nd"></div></div><div class="pips"><i></i><i></i><i></i></div><button class="btn" id="lock" style="margin-top:2.5cqw">Kilitle</button></div>';
+  let round=0,hits=0,pos=0,dir=1,speed=.9,zs=0,zw=16,go=true,lastT=performance.now();
+  const zone=()=>{zw=16-round*3;zs=ri(5,95-zw);$('#zn').style.left=zs+'%';$('#zn').style.width=zw+'%'};zone();
+  const loop=t=>{if(!go)return;const dt=Math.min(3,(t-lastT)/16.7);lastT=t;pos+=dir*speed*dt;if(pos>100){pos=100;dir=-1}if(pos<0){pos=0;dir=1}$('#nd').style.left=pos+'%';ARAF=requestAnimationFrame(loop)};
+  ARAF=requestAnimationFrame(loop);
+  const kh=e=>{if(e.code==='Space'){e.preventDefault();lock()}};
+  const lock=()=>{if(!go)return;const hit=pos>=zs&&pos<=zs+zw;document.querySelectorAll('.pips i')[round].className=hit?'h':'m';
+    if(hit)hits++;round++;$('#mgs').textContent=hit?'İsabet! Sinyal güçlendi.':'Kaçtı! Sinyal zayıf.';
+    if(round>=3){go=false;document.removeEventListener('keydown',kh);
+      setTimeout(()=>finishTask(hits>=2?`${hits}/3 isabet! `+sig(false):`${hits}/3 isabet. Sinyal yeterince güçlü değildi.`),700)}
+    else{speed+=.5;zone()}};
+  $('#lock').addEventListener('click',lock);document.addEventListener('keydown',kh);
+}
+
+function gameKablo(){
+  const C=[['#e53935','kırmızı'],['#1e88e5','mavi'],['#fdd835','sarı'],['#43a047','yeşil']],right=shuffle([0,1,2,3]);
+  $('#mg').innerHTML=`<div class="shade"></div><div class="ant" style="top:6%"><b>Kabloları bağla</b><p id="mgs">Soldan bir kablo seç, sonra sağdaki aynı renge dokun.</p><div class="wires"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="wsvg"></svg>${C.map((c,i)=>`<button class="wire" data-l="${i}" style="left:12%;top:${12.5+i*25}%;background:${c[0]}" aria-label="Sol ${c[1]} kablo"></button>`).join('')}${right.map((ci,j)=>`<button class="wire" data-w="${ci}" style="left:88%;top:${12.5+j*25}%;background:${C[ci][0]}" aria-label="Sağ ${C[ci][1]} uç"></button>`).join('')}</div><div id="mgt">10</div></div>`;
+  const box=$('.wires');let sel=null,done=0,ended=false;
+  const end=()=>{if(ended)return;ended=true;const R=S.robot;let t;
+    if(done>=2){const full=done===4;
+      if(R.has&&R.alive&&!R.away){const g=full?35:15;R.bat=clamp(R.bat+g,0,100);t=`Güç hattı onarıldı: KAŞİF'e +${g} pil.`}
+      else{const g=full?12:5;S.o2=clamp(S.o2+g,0,100);t=`Güç MOXIE'ye yönlendirildi: oksijen +${g}.`}}
+    else t='Devre tamamlanamadı, güç gelmedi.';
+    finishTask(`${done}/4 kablo bağlandı. `+t)};
+  const clr=()=>{box.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));sel=null};
+  box.addEventListener('click',e=>{if(ended)return;const l=e.target.closest('[data-l]'),r=e.target.closest('[data-w]');
+    if(l&&!l.dataset.ok){clr();l.classList.add('sel');sel=+l.dataset.l;return}
+    if(!r||r.dataset.ok||sel===null)return;
+    if(+r.dataset.w===sel){const L=box.querySelector(`[data-l="${sel}"]`);L.dataset.ok=r.dataset.ok=1;
+      $('#wsvg').insertAdjacentHTML('beforeend',`<line x1="12" y1="${12.5+sel*25}" x2="88" y2="${parseFloat(r.style.top)}" stroke="${C[sel][0]}" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`);
+      clr();done++;$('#mgs').textContent=`Bağlanan: ${done}/4`;if(done===4)setTimeout(end,450)}
+    else{clr();$('#mgs').textContent='Kıvılcım! Yanlış renk, tekrar dene.'}});
+  timer(10,end);
+}
+function gameKilit(){
+  const P=['#e53935','#1e88e5','#fdd835','#43a047'],TO=[];
+  $('#mg').innerHTML=`<div class="shade"></div><div class="ant" style="top:8%"><b>Depo kilidini aç</b><p id="mgs">Işıkları izle...</p><div class="pads">${P.map((c,i)=>`<button class="pad" data-k="${i}" style="background:${c};color:${c}" aria-label="${i+1}. düğme"></button>`).join('')}</div><div class="pips"><i></i><i></i><i></i></div></div>`;
+  let seq=[],inp=0,round=0,listen=false,ended=false;
+  const later=(f,ms)=>TO.push(setTimeout(f,ms));
+  const NOTE=[262,330,392,523];
+  const lit=(i,ms)=>{const b=document.querySelector(`[data-k="${i}"]`);if(!b)return;b.classList.add('lit');tone(NOTE[i],'square',Math.max(.15,ms/1000),.2);later(()=>b.classList.remove('lit'),ms)};
+  const end=()=>{if(ended)return;ended=true;TO.forEach(clearTimeout);const f=[];
+    const n=round>=3?2:round===2?1:0;
+    for(let i=0;i<n;i++){const k=pick(['tamir','ilk','batarya','oksijen','tohum','matkap','canta','rehber']);S.inv[k]++;f.push(low(k))}
+    if(round===1){S.su+=2;f.push('2 su')}
+    finishTask(`Kilidin ${round}/3 aşaması çözüldü. `+(f.length?`Depodan çıkanlar: ${f.join(', ')}.`:'Kapak açılmadı.'))};
+  const play=()=>{listen=false;inp=0;seq=Array.from({length:3+round},()=>ri(0,3));$('#mgs').textContent=`Tur ${round+1}: ışıkları izle...`;
+    seq.forEach((k,i)=>later(()=>lit(k,420),600+i*650));
+    later(()=>{listen=true;$('#mgs').textContent='Şimdi sen tekrarla!'},600+seq.length*650)};
+  $('.pads').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!listen||ended)return;const k=+b.dataset.k;lit(k,180);
+    const pip=document.querySelectorAll('.pips i')[round];
+    if(k===seq[inp]){inp++;if(inp===seq.length){listen=false;pip.className='h';round++;if(round>=3)later(end,500);else{$('#mgs').textContent='Doğru! Sıra uzuyor...';later(play,900)}}}
+    else{listen=false;pip.className='m';$('#mgs').textContent='Yanlış sıra! Kilit kendini kapattı.';later(end,900)}});
+  play();
+}
+
+function gameIkmal(){
+  const FLAV=['kırmızı toz (demir oksit, yani pas)','sert bazalt kaya, kazma sekti','perklorat tuzu, dokunmadık','sadece regolit (Mars toprağı)','donmuş karbondioksit (kuru buz)','boş, sadece taş'];
+  const cells=[],add=(t,n,v)=>{for(let i=0;i<n;i++)cells.push({t,v:v?v():0,k:t==='item'?pick(['tamir','ilk','batarya','oksijen','tohum','matkap','canta','rehber']):''})};
+  add('gida',3+(S.today==='bereket'?1:0),()=>ri(1,2));add('su',3+(S.today==='buz'?1:0),()=>ri(1,2));add('buz',1,()=>3);add('item',1+(S.today==='hurda'?1:0));add('adamant',1+(rnd()<.3?1:0));add('meteor',1);
+  while(cells.length<16)cells.push({t:'bos',v:0,f:pick(FLAV)});shuffle(cells);
+  let picks=3,su=0,gd=0,ended=false,met=false;const log=[];
+  const icon=c=>c.t==='gida'?A.food:c.t==='su'||c.t==='buz'?A.water:c.t==='item'?ICON[c.k]:c.t==='adamant'?ICON.adamant:c.t==='meteor'?ICON.meteor:'';
+  const face=c=>c.t==='bos'?'<i class="rk"></i>':`<img src="${icon(c)}" alt="">${c.v>1?`<b>×${c.v}</b>`:''}`;
+  $('#mg').innerHTML=`<div class="shade"></div><div class="ant dig"><b>Mars'ı kaz</b><p id="mgs">Kazmak istediğin kareye dokun.</p><div class="picks">${[0,1,2].map(i=>`<img src="${ICON.kazma}" alt="Kazma" data-pk="${i}">`).join('')}</div>
+    <div class="dg"><span></span>${[1,2,3,4].map(c=>`<span>${c}</span>`).join('')}${[0,1,2,3].map(r=>`<span>${r+1}</span>`+[0,1,2,3].map(c=>`<button class="dgt" data-d="${r*4+c}" aria-label="${r+1}. satır ${c+1}. sütun"></button>`).join('')).join('')}</div>
+    <ol id="dlog"></ol><button class="btn" id="dfin" hidden>Sonuçları al</button></div>`;
+  const end=()=>{if(ended)return;ended=true;S.su+=su;S.gida+=gd;
+    finishTask(`Kazı sonuçları: ${log.join('; ')}. Toplam: +${su} su, +${gd} gıda.`+learn('regolit')+(met?learn('meteorit'):''))};
+  let digBusy=false;
+  $('.dg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||picks<=0||ended||digBusy)return;const i=+b.dataset.d,c=cells[i];if(c.open)return;
+    c.open=1;picks--;digBusy=true;b.classList.add('blink');[0,120,240,360].forEach(ms=>setTimeout(()=>blip('dig'),ms));document.querySelector(`[data-pk="${2-picks}"]`).classList.add('used');
+    let t;if(c.t==='gida'){gd+=c.v;t=`${c.v} gıda`}else if(c.t==='su'){su+=c.v;t=`${c.v} su`}else if(c.t==='buz'){su+=3;t='su buzu cebi, eritince 3 su'}else if(c.t==='item'){S.inv[c.k]++;t=low(c.k)}else if(c.t==='adamant'){S.inv.adamant++;t='parlayan bir Adamant kristali!'}else if(c.t==='meteor'){met=true;if(okp('deniz')){S.inv.tamir++;t='demir-nikel göktaşı; Deniz hurdasından bir tamir kiti yaptı'}else t='demir-nikel göktaşı; Deniz burada olmadığı için hurdası işlenemedi'}else t=c.f;
+    const line=`${Math.floor(i/4)+1}. satır ${i%4+1}. sütun: ${t}`;log.push(line);
+    setTimeout(()=>{if(ended)return;digBusy=false;b.classList.remove('blink');b.classList.add('open','pop');b.innerHTML=face(c);$('#dlog').insertAdjacentHTML('beforeend',`<li>${line}</li>`);
+    if(picks===0){$('#mgs').textContent='Kazmalar bitti! Soluk kareler, kazamadığın yerlerde neler olduğunu gösteriyor.';
+      document.querySelectorAll('.dgt:not(.open)').forEach(x=>{const cc=cells[+x.dataset.d];x.classList.add('miss');x.innerHTML=face(cc);x.disabled=true});
+      $('#dfin').hidden=false;$('#dfin').focus()}
+    else $('#mgs').textContent=`Kalan kazma: ${picks}`;},520)});
+  $('#dfin').addEventListener('click',end);
+}
+
+function endGame(kind){
+  cancelAnimationFrame(raf);
+  const T={caught:['FIRTINAYA YAKALANDIN','Süre bittiğinde sığınakta değildin. Fırtına koridorları kapattı. Bir dahaki sefere saati takip et ve son saniyelerde sığınağa dön!'],
+   rescue:['KURTARILDINIZ!','Gökyüzünde bir ışık belirdi: kurtarma aracı! Günlüğünüz, Mars\'ta hayatta kalmanın bilimsel bir rehberi olarak Dünya\'ya götürülecek.'],
+   supply:['İKMAL GEMİSİ GELDİ','30 sol dayandınız! Otomatik ikmal gemisi üssün yakınına indi. Artık yeni bir üs kurmak için yeterli malzemeniz var.'],
+   alien:['UZAYLI DOSTLUĞU SONU','Paylaştığınız erzak beklenmedik bir dostluk başlattı. Parlayan gemi sizi birkaç saatte Dünya yörüngesine bıraktı. Kimse hikâyenize inanmayacak ama günlüğünüz her şeyi anlatıyor.'],
+   lost:['GÖREV BAŞARISIZ','Sığınakta kimse kalmadı. Ama her kayıp, gelecek görevler için bir ders. Yeniden dene!']}[kind];
+  let st='';
+  if(S&&kind!=='caught'){const sv=H().map(p=>p.ad);if(S.robot.has&&S.robot.alive&&!S.robot.hostage)sv.push('KAŞİF');
+    if(S.hostageId)st+=`<p>Ama ${hname()} hâlâ uzaylıların elinde kaldı...</p>`;
+    st+=`<p><b>${S.day} sol</b> dayandınız · Hayatta kalanlar: ${sv.join(', ')||'yok'} · Bilgi kartı: ${S.facts.size}/${NF}</p><details class="facts"><summary>Topladığın Mars bilgi kartları</summary><ul>${[...S.facts].map(f=>`<li>${FACTS[f]}</li>`).join('')}</ul></details>`}
+  $('#endc').innerHTML=`<h1>${T[0]}</h1><p>${T[1]}</p>${st}<div style="display:flex;gap:2cqw;flex-wrap:wrap;justify-content:center"><button class="btn" id="again">Yeniden oyna</button><button class="btn alt" data-cards>Tüm bilgi kartları</button></div>`;
+  show('end');
+}
+
+/* --- olay bağlama --- */
+$('#go').addEventListener('click',startScav);
+const setVol=v=>{VOL=v;try{localStorage.setItem('kizil60_vol',String(v))}catch(_){}if(MASTER)MASTER.gain.value=gainOf();$('#volv').textContent=v?'%'+v:'kapalı';$('#volr').value=v;const hb=document.querySelector('[data-vol]');if(hb)hb.textContent='Ses: '+(v?'%'+v:'kapalı')};
+let LASTVOL=70;
+$('#stage').addEventListener('click',e=>{if(e.target.closest('[data-vol]')){const p=$('#volp');p.classList.toggle('on');setVol(VOL);if(p.classList.contains('on'))$('#volr').focus()}});
+$('#volr').addEventListener('input',e=>{setVol(+e.target.value);blip('kaan')});
+$('#volt').addEventListener('click',()=>{audioOn();[262,330,392,523].forEach((f,i)=>setTimeout(()=>tone(f,'square',.16,.2),i*170))});
+$('#volm').addEventListener('click',()=>{if(VOL){LASTVOL=VOL;setVol(0)}else setVol(LASTVOL||70)});
+$('#volx').addEventListener('click',()=>$('#volp').classList.remove('on'));
+$('#map').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)moveTo(b.dataset.r)});
+$('#tiles').addEventListener('click',e=>{if(e.target.closest('#close')){if(!SC.act)finishScav();return}const b=e.target.closest('[data-t]');if(b)take(+b.dataset.t)});
+$('#jbtn').addEventListener('click',openJournal);
+$('#jx').addEventListener('click',()=>{closeJournal();$('#jbtn').classList.add('new');if(S&&S.healFx.size){const ids=[...S.healFx];S.healFx.clear();setTimeout(()=>healFx(ids),150)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cards').classList.contains('on')){$('#cards').classList.remove('on');return}if($('#journal').classList.contains('on'))$('#jx').click()});
+$('#stage').addEventListener('click',e=>{if(e.target.closest('[data-cards]'))openCards()});
+$('#cx').addEventListener('click',()=>$('#cards').classList.remove('on'));
+$('#shelter').addEventListener('mouseover',e=>{const el=e.target.closest('[data-tip]');if(el&&!$('#shelter').classList.contains('cut'))showTip(el)});
+$('#shelter').addEventListener('mouseout',e=>{const el=e.target.closest('[data-tip]');if(el&&!el.contains(e.relatedTarget))hideTip()});
+$('#shelter').addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el)showTip(el)});
+$('#shelter').addEventListener('focusout',hideTip);
+$('#shelter').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const el=e.target.closest('[data-tip]');if(el&&el.id!=='jbtn'){showTip(el);clearTimeout(TIPT);TIPT=setTimeout(hideTip,2600)}});
+$('#jp').addEventListener('click',()=>{if(S.page>0){S.page--;renderJournal()}});
+$('#jnx').addEventListener('click',()=>{const P=pages();if(S.page<P.length-1){S.page++;renderJournal()}else{closeJournal();if(S.exp)playScene([{who:[S.exp],x:-25,fx:'out',say:[[S.exp],S.exp==='kasif'?'Bip! Keşfe çıkıyorum.':'Keşfe çıkıyorum, beni bekleyin!']}],'Keşif ekibi hava kilidine yürüyor...',{},endDay);else endDay()}});
+$('#jb').addEventListener('click',e=>{
+  const g=e.target.closest('[data-g]');if(g){if(g.dataset.g==='go')startTask(S.task.type);else{S.task.done=true;S.task.res='Görevi atladık.';renderJournal()}return}
+  const c=e.target.closest('[data-c]');if(c){choose(+c.dataset.c);return}
+  const t=e.target.closest('[data-r]');if(t){const id=t.dataset.p,k=t.dataset.r;S.ration[id]=S.ration[id]||{};S.ration[id][k]=!S.ration[id][k];renderJournal();return}
+  const u=e.target.closest('[data-u]');if(u){const k=u.dataset.u;
+    if(k==='ilk'){S.inv.ilk--;S.people.find(p=>p.id===u.dataset.p).sick=0;S.healFx.add(u.dataset.p)}
+    if(k==='batarya'){S.inv.batarya--;S.robot.bat=clamp(S.robot.bat+60,0,100)}
+    if(k==='oksijen'){S.inv.oksijen--;S.o2=clamp(S.o2+30,0,100)}
+    renderJournal();renderScene()}
+});
+$('#jb').addEventListener('change',e=>{const n=e.target.name;if(!['ex','dest','kit'].includes(n))return;
+  if(n==='ex')S.exp=e.target.value;else if(n==='dest')S.dest=e.target.value;
+  else{const k=e.target.value;S.kit=e.target.checked?[...S.kit,k]:S.kit.filter(x=>x!==k)}
+  const sc=$('#jb').scrollTop;renderJournal();$('#jb').scrollTop=sc});
+$('#mapw').addEventListener('click',()=>{hideTip();S.page=pages().indexOf('kesif');openJournal()});
+$('#endc').addEventListener('click',e=>{if(e.target.id==='again'){S=null;SC=null;show('intro')}});
+}
+</script>
+</body>
+</html>
